@@ -21,6 +21,14 @@ Read SKILL.md first. It says which skill answers which need and the rules they s
 - [elevation](https://raw.githubusercontent.com/AgrDataSci/environment-data/main/skills/elevation/SKILL.md): elevation from the Copernicus 90 m DEM
 - [soilgrids-soil](https://raw.githubusercontent.com/AgrDataSci/environment-data/main/skills/soilgrids-soil/SKILL.md): soil properties at six depths from SoilGrids 2.0
 
+## Prebuilt tables for tricot sites
+
+Already fetched for every published tricot site, for agents whose network blocks the data stores. Read "Prebuilt tables" in SKILL.md first.
+
+- [tricot-static.parquet](https://github.com/AgrDataSci/environment-data/releases/download/prebuilt/tricot-static.parquet): one row per site, with point_id, weather window, elevation and soil
+- [tricot-weather.parquet](https://github.com/AgrDataSci/environment-data/releases/download/prebuilt/tricot-weather.parquet): one row per point_id and date, rainfall, Tmax, Tmin and AgERA5 variables
+- [tricot.json](https://github.com/AgrDataSci/environment-data/releases/download/prebuilt/tricot.json): build date and the days each store held
+
 ## Related layers
 
 - [maniva](https://raw.githubusercontent.com/AgrDataSci/maniva/main/SKILL.md): entry point to all layers

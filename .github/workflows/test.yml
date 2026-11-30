@@ -16,3 +16,5 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - name: Unit tests on synthetic stores
         run: uv run tests/test_fetch.py
+      - name: Prebuilt tables on the same stores
+        run: uv run tests/test_prebuild.py

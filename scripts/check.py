@@ -18,6 +18,7 @@ NEEDS = {
     "agera5-climate": ["arco.datastores.ecmwf.int"],
     "elevation": ["copernicus-dem-90m.s3.amazonaws.com"],
     "soilgrids-soil": ["files.isric.org"],
+    "prebuilt": ["github.com", "release-assets.githubusercontent.com"],  # tables already fetched for published point sets; see "Prebuilt tables" in SKILL.md
 }
 # a second source the fetch script switches to when the first is blocked; the skill works if either is reachable
 FALLBACK = {

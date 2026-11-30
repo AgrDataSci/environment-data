@@ -67,6 +67,20 @@ ln -s "$PWD"/environment-data/skills/* ~/.claude/skills/
 
 ---
 
+## Prebuilt tables
+
+For the tricot trial sites of [tricot-data](https://github.com/AgrDataSci/tricot-data), elevation, soil and daily weather from 30 days before planting to 210 days after are already fetched and published here, so an AI assistant in a sandbox that reaches GitHub but not the data stores can still use them:
+
+| Table | One row per | Holds |
+|---|---|---|
+| [`tricot-static.parquet`](https://github.com/AgrDataSci/environment-data/releases/download/prebuilt/tricot-static.parquet) | site | `trial_id`, `site_id`, `point_id`, coordinates, planting date, weather window, elevation and soil |
+| [`tricot-weather.parquet`](https://github.com/AgrDataSci/environment-data/releases/download/prebuilt/tricot-weather.parquet) | `point_id` and date | rainfall, Tmax, Tmin and the AgERA5 variables |
+| [`tricot.json`](https://github.com/AgrDataSci/environment-data/releases/download/prebuilt/tricot.json) | | when it was built, and the days each store held |
+
+Sites with the same coordinates share a `point_id`; join the two tables on it and keep the dates within each site's window. [SKILL.md](SKILL.md#prebuilt-tables) has the code and the caveats. They are files of the rolling [`prebuilt` release](https://github.com/AgrDataSci/environment-data/releases/tag/prebuilt).
+
+The [`prebuilt` workflow](.github/workflows/prebuilt.yml) rebuilds them with [`scripts/prebuild.py`](scripts/prebuild.py) when run by hand from the Actions tab, reading only new sites and newly published days. To publish another set of points, add a file like [`prebuilt/tricot.toml`](prebuilt/tricot.toml) naming its points table and columns.
+
 ## Network
 
 The scripts read remote stores and `uv` installs their packages on first run. Sandboxed agents, such as a cloud chat session, and some institutional networks block those hosts. `python3 scripts/check.py` lists what is blocked, using the standard library only. The hosts are in [SKILL.md](SKILL.md#network), with what an agent does when they are out of reach.
@@ -75,6 +89,7 @@ The scripts read remote stores and `uv` installs their packages on first run. Sa
 
 ```sh
 uv run tests/test_fetch.py   # offline, synthetic stores
+uv run tests/test_prebuild.py  # offline, the prebuilt tables on the same stores
 python3 tests/smoke.py       # two points from every live store
 ```
 
