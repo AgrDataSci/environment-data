@@ -1,0 +1,62 @@
+# Builds the prebuilt tables (elevation, soil and daily weather for published point sets such as the
+# tricot trial sites) and attaches them to the rolling `prebuilt` release. Each run starts from the
+# last build and reads only what is new: new sites, and the days the stores have published since.
+# Run it by hand from the Actions tab.
+
+name: prebuilt
+
+on:
+  workflow_dispatch:
+    inputs:
+      fresh:
+        description: Rebuild from nothing (after changing a source or its options)
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency: prebuilt
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+
+      # What a failed run had already read, so the next one does not start over
+      - uses: actions/cache/restore@v4
+        with:
+          path: build/prebuilt
+          key: prebuilt-${{ github.run_id }}
+          restore-keys: prebuilt-
+
+      - name: Else start from the published tables
+        run: |
+          mkdir -p build/prebuilt
+          ls build/prebuilt/*.parquet > /dev/null 2>&1 || gh release download prebuilt --dir build/prebuilt --pattern "*.parquet" || true
+
+      - name: Build
+        run: |
+          for config in prebuilt/*.toml; do
+            uv run scripts/prebuild.py "$config" build/prebuilt ${{ inputs.fresh && '--fresh' || '' }}
+          done
+        env:
+          CDSAPI_KEY: ${{ secrets.CDSAPI_KEY }}
+
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: build/prebuilt
+          key: prebuilt-${{ github.run_id }}
+
+      - name: Publish on the release
+        run: |
+          gh release view prebuilt > /dev/null 2>&1 || gh release create prebuilt --latest=false --target "$GITHUB_SHA" \
+            --title "prebuilt (rolling tables for published point sets)" \
+            --notes "Elevation, soil and daily weather already fetched for published point sets, for agents whose network blocks the data stores. Overwritten by each build; the JSON beside each table says when it was built and from what. Each source keeps its own licence. See SKILL.md."
+          gh release upload prebuilt build/prebuilt/*.parquet build/prebuilt/*.json --clobber

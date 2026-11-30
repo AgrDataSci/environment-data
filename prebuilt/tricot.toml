@@ -1,0 +1,10 @@
+# tricot trial sites, from the sites table of tricot-data. One file like this per point set;
+# scripts/prebuild.py turns it into <name>-static.parquet and <name>-weather.parquet.
+
+points = "https://github.com/AgrDataSci/tricot-data/releases/download/dev/sites.parquet"  # parquet or CSV, URL or path
+keys = ["trial_id", "site_id"]  # columns that identify a row of the points table
+lat = "latitude"
+lon = "longitude"
+date = "planting_date"  # day 0 of each site's weather window
+before = 30  # days of weather before day 0
+after = 210  # and after it
