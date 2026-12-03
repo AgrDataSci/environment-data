@@ -64,8 +64,9 @@ When a host is blocked:
 
 1. Run `scripts/check.py` once and report the blocked hosts as it prints them. Do not retry with other tools, mirrors or another data source the user did not ask for. The built-in CHC fallback is the only exception.
 2. Never estimate, simulate or fill in the values. A blocked network is not missing data.
-3. Prepare everything that needs no network: the points file and the exact command.
-4. Give the user two ways forward: allow the hosts in the agent's network settings (the change may only apply to a new session), or run the command on their own machine and share the output file.
+3. If this session has the environment-data MCP server connected (tools named `elevation`, `soil` and `daily_weather`), use it for the blocked source: it reads the same stores from its own network. Say the values came through the server. Its soil is the 1 km means only, with no prediction interval.
+4. Otherwise, prepare everything that needs no network: the points file and the exact command.
+5. Give the user two ways forward: allow the hosts in the agent's network settings (the change may only apply to a new session), or run the command on their own machine and share the output file.
 
 ## Rules
 

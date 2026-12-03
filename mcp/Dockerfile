@@ -1,0 +1,20 @@
+# The MCP server (mcp/server.py) as a container, for any host that runs one: a Hugging Face Docker space,
+# Fly, Render, Cloud Run or a server of your own. It listens on $PORT and serves the endpoint at $MCP_PATH (/mcp).
+#
+#   docker build -f mcp/Dockerfile -t environment-data-mcp . && docker run -p 7860:7860 environment-data-mcp
+#
+# Settings are the environment variables listed at the top of mcp/server.py. Give CDSAPI_KEY as a secret.
+FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim
+
+RUN useradd --create-home --uid 1000 user
+USER user
+ENV HOME=/home/user UV_CACHE_DIR=/home/user/.cache/uv UV_LINK_MODE=copy HOST=0.0.0.0 PORT=7860
+WORKDIR /home/user/app
+
+# the packages first, so a change to the skills does not install them again
+COPY --chown=user mcp/server.py mcp/server.py
+RUN uv sync --script mcp/server.py
+
+COPY --chown=user . .
+EXPOSE 7860
+CMD ["uv", "run", "mcp/server.py", "--http"]
