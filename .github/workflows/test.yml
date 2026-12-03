@@ -18,3 +18,5 @@ jobs:
         run: uv run tests/test_fetch.py
       - name: Prebuilt tables on the same stores
         run: uv run tests/test_prebuild.py
+      - name: MCP server on the same stores
+        run: uv run tests/test_mcp.py

@@ -81,6 +81,10 @@ Sites with the same coordinates share a `point_id`; join the two tables on it an
 
 The [`prebuilt` workflow](.github/workflows/prebuilt.yml) rebuilds them with [`scripts/prebuild.py`](scripts/prebuild.py) when run by hand from the Actions tab, reading only new sites and newly published days. To publish another set of points, add a file like [`prebuilt/tricot.toml`](prebuilt/tricot.toml) naming its points table and columns.
 
+## MCP server
+
+For an AI assistant whose network blocks the data stores, [`mcp/`](mcp) holds a server that reads the stores for it, over the [Model Context Protocol](https://modelcontextprotocol.io). It is optional: the skills do not need it, and nothing starts it unless you do. See [`mcp/README.md`](mcp/README.md).
+
 ## Network
 
 The scripts read remote stores and `uv` installs their packages on first run. Sandboxed agents, such as a cloud chat session, and some institutional networks block those hosts. `python3 scripts/check.py` lists what is blocked, using the standard library only. The hosts are in [SKILL.md](SKILL.md#network), with what an agent does when they are out of reach.
@@ -90,6 +94,7 @@ The scripts read remote stores and `uv` installs their packages on first run. Sa
 ```sh
 uv run tests/test_fetch.py   # offline, synthetic stores
 uv run tests/test_prebuild.py  # offline, the prebuilt tables on the same stores
+uv run tests/test_mcp.py     # offline, the MCP server on the same stores
 python3 tests/smoke.py       # two points from every live store
 ```
 
