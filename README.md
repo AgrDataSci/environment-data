@@ -6,7 +6,7 @@
 
 <a href="https://github.com/AgrDataSci/maniva"><img src="docs/maniva-logo.svg" alt="Part of maniva" height="64" align="right"></a>
 
-# Environment data for on-farm trials and breeding
+# Environmental data access for research. AI-ready tools for weather, soil and elevation
 
 > Brayden Youngberg, Kauê de Sousa
 
