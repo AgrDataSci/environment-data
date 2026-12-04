@@ -61,4 +61,16 @@ expect(identical(got$complete, c(FALSE, FALSE, TRUE)) && all(is.na(got$MLDS[1:2]
          any(grepl("tropical, temperate", msg)),
        "windows with gaps are listed and not computed")
 
+# beyond 60 degrees ETo uses the 60 degree daylight values instead of NA
+x = read.csv(series, colClasses = c(id = "character"))
+x = x[x$id == "temperate", ]
+high = x; high$id = "lat78"; high$lat = 78
+at60 = x; at60$id = "lat60"; at60$lat = 60
+polar = tempfile(fileext = ".csv")
+write.csv(rbind(high, at60), polar, row.names = FALSE)
+out = tempfile(fileext = ".csv")
+invisible(run(polar, out, c("--index", "eto")))
+got = read.csv(out, colClasses = c(id = "character"))
+expect(!anyNA(got$ETo) && isTRUE(all.equal(got$ETo[1], got$ETo[2])), "ETo beyond 60 degrees uses the 60 degree row")
+
 if (failed > 0) quit(status = 1)

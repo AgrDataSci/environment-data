@@ -5,7 +5,7 @@ The exact behaviour of each index in climatrends 1.3.0, written so an index can 
 ## Shared rules
 
 - **Units.** Rain in mm per day, temperature in °C.
-- **Window.** One daily series per point, from its first to its last day, with every day present and no missing value. Indices are not computed on a window with gaps. climatrends treats gaps differently from one index to the next (MLDS and CFD join the runs on either side of a gap, WSDI breaks them), and `crop_sensitive()` stops with an error when Tmax has a gap and no day reaches the `hse` threshold.
+- **Window.** One daily series per point, from its first to its last day, with every day present and no missing value. Indices are not computed on a window with gaps. A missing day hides the weather of that day, so a spell or an event running across it is unknown, not shorter. climatrends 1.3.0 also handled gaps differently from one index to the next and could stop with an error in `crop_sensitive()`. Later versions end every spell at a missing day ([climatrends#27](https://github.com/AgrDataSci/climatrends/pull/27)). On complete windows both give the same values, so the reference values below hold for either.
 - **Percentiles.** Computed from the window itself, all days included, never from a baseline climatology. The method is R's default `quantile()` (type 7, linear interpolation between order statistics), which is `numpy.quantile(x, q)` with its default `method="linear"`.
 - **Runs.** "Longest run" is the largest number of consecutive days meeting the condition, 0 when no day meets it.
 - **Strict and inclusive thresholds.** Each definition below says `>` or `>=`. They differ on purpose; a value sitting exactly on a threshold is in the reference series to catch a wrong choice.
@@ -85,6 +85,7 @@ Blaney-Criddle, in mm per day, one value per window.
 1. Tmean = (mean of Tmax + mean of Tmin) / 2 over the window.
 2. ETo = p × (0.46 × Tmean + 8) × Kc, with the crop factor Kc defaulting to 1.
 3. p is the mean daily share of annual daytime hours, read from [daylight.csv](daylight.csv). Round the latitude to the nearest 5 degrees, rounding a half to the even multiple as R does (12.5 becomes 10, 17.5 becomes 20), then take the column of the month of the window's first day (`m1` to `m12`). Without a latitude p = 0.27. The script takes latitude from `cell_lat`, the grid cell centre, or else `lat`.
+4. The FAO table stops at 60 degrees, so a latitude beyond 60 degrees north or south is set to 60 before rounding. climatrends 1.3.0 returns NA beyond 72.5 degrees, where the table has no row, so the script caps the latitude itself and says so. Later climatrends versions do the same with a warning.
 
 ## Late spring frost, `late_frost()`
 

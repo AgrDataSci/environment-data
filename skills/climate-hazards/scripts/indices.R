@@ -115,6 +115,11 @@ per_id = function(w, idx, opt, col) {
   }
   if ("eto" %in% idx) {
     lat = if (is.null(col$lat)) NULL else w[[col$lat]][1]
+    # the FAO daylight table stops at 60 degrees; climatrends 1.3.0 returns NA beyond 72.5
+    if (!is.null(lat) && !is.na(lat) && abs(lat) > 60) {
+      message(w$id[1], ": latitude beyond 60 degrees, ETo uses the 60 degree daylight values")
+      lat = sign(lat) * 60
+    }
     month = if (is.null(lat)) NULL else as.integer(format(w$date[1], "%m"))
     e = climatrends::ETo(w[[col$tmax]], w[[col$tmin]], Kc = num(opt$kc, 1), lat = lat, month = month)
     out$eto = data.frame(ETo = as.numeric(e$ETo))
