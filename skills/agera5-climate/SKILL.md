@@ -70,7 +70,7 @@ ds = xr.open_zarr("https://arco.datastores.ecmwf.int/cadl-arco-geo-001/arco/sis_
 
 ## Combining with other sources
 
-Pass the same points file and dates to `chirps-rainfall` and `chirts-temperature` and join on `id` and `date`, not cell coordinates (different grids). The `climate-hazards` skill is planned and is not bundled here. Return daily data; compute summaries only when requested, using an available workflow with explicit definitions.
+Pass the same points file and dates to `chirps-rainfall` and `chirts-temperature` and join on `id` and `date`, not cell coordinates (different grids). Return daily data. When the user asks for indices or hazards (dry spells, heat stress, degree-days), hand the daily output to [climate-hazards](../climate-hazards/SKILL.md), which computes them with climatrends and its stated definitions.
 
 ## Deliver
 

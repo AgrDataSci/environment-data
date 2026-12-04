@@ -60,7 +60,7 @@ ds = xr.open_dataset(fsspec.open(url).open(), engine="h5netcdf", chunks={})
 
 ## Combining with other sources
 
-For rainfall, pass the same points file and dates to `chirps-rainfall`; join on `id` and `date` and retain each source's selected cell coordinates. For humidity, radiation, wind or ET use `agera5-climate` (0.1° grid, local-time days; its script converts temperatures to °C); keep its units and join on `id` and `date`. The `climate-hazards` skill is planned and is not bundled here. Return daily data; compute summaries only when requested, using an available workflow with explicit definitions.
+For rainfall, pass the same points file and dates to `chirps-rainfall`; join on `id` and `date` and retain each source's selected cell coordinates. For humidity, radiation, wind or ET use `agera5-climate` (0.1° grid, local-time days; its script converts temperatures to °C); keep its units and join on `id` and `date`. Return daily data. When the user asks for indices or hazards (dry spells, heat stress, degree-days), hand the daily output to [climate-hazards](../climate-hazards/SKILL.md), which computes them with climatrends and its stated definitions.
 
 ## Deliver
 

@@ -18,6 +18,7 @@ NEEDS = {
     "agera5-climate": ["arco.datastores.ecmwf.int"],
     "elevation": ["copernicus-dem-90m.s3.amazonaws.com"],
     "soilgrids-soil": ["files.isric.org"],
+    "climate-hazards": ["cloud.r-project.org"],  # only to install the R packages; computing needs no network
 }
 # a second source the fetch script switches to when the first is blocked; the skill works if either is reachable
 FALLBACK = {
