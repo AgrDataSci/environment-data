@@ -1,0 +1,13 @@
+"id","date","gdd","event","duration"
+"tropical","2024-03-01",2675.875,"warming",120
+"temperate","2024-03-01",0,"frost",69
+"temperate","2024-05-09",0,"latent",1
+"temperate","2024-05-10",0,"frost",1
+"temperate","2024-05-11",0,"latent",2
+"temperate","2024-05-13",0,"frost",2
+"temperate","2024-05-15",0.985,"warming",6
+"temperate","2024-05-21",0,"frost",14
+"temperate","2024-06-04",19.145,"warming",11
+"temperate","2024-06-15",0,"frost",6
+"temperate","2024-06-21",15.955,"warming",8
+"boundaries","2024-03-01",2359.55,"warming",120

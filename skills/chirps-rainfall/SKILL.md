@@ -55,7 +55,7 @@ ds = xr.open_dataset(fsspec.open(url).open(), engine="h5netcdf", chunks={})
 
 ## Combining with other sources
 
-For Tmax and Tmin, pass the same points file and dates to `chirts-temperature`; both have 0.05° resolution; join on `id` and `date` and retain each source's selected cell coordinates. For radiation, humidity, wind or ET use `agera5-climate` (0.1° grid, local-time days); join on `id` and `date`, not cell coordinates. The `climate-hazards` skill is planned and is not bundled here. Return daily data; compute summaries only when requested, using an available workflow with explicit definitions.
+For Tmax and Tmin, pass the same points file and dates to `chirts-temperature`; both have 0.05° resolution; join on `id` and `date` and retain each source's selected cell coordinates. For radiation, humidity, wind or ET use `agera5-climate` (0.1° grid, local-time days); join on `id` and `date`, not cell coordinates. Return daily data. When the user asks for indices or hazards (dry spells, heat stress, degree-days), hand the daily output to [climate-hazards](../climate-hazards/SKILL.md), which computes them with climatrends and its stated definitions.
 
 ## Deliver
 

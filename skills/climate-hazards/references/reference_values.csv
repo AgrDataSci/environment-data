@@ -1,0 +1,286 @@
+"case","args","id","index","value"
+"all_default","--index rainfall,temperature,crop_sensitive,eto","tropical","MLDS",17
+"all_default","--index rainfall,temperature,crop_sensitive,eto","temperate","MLDS",12
+"all_default","--index rainfall,temperature,crop_sensitive,eto","boundaries","MLDS",8
+"all_default","--index rainfall,temperature,crop_sensitive,eto","tropical","MLWS",5
+"all_default","--index rainfall,temperature,crop_sensitive,eto","temperate","MLWS",5
+"all_default","--index rainfall,temperature,crop_sensitive,eto","boundaries","MLWS",5
+"all_default","--index rainfall,temperature,crop_sensitive,eto","tropical","R10mm",12
+"all_default","--index rainfall,temperature,crop_sensitive,eto","temperate","R10mm",13
+"all_default","--index rainfall,temperature,crop_sensitive,eto","boundaries","R10mm",24
+"all_default","--index rainfall,temperature,crop_sensitive,eto","tropical","R20mm",12
+"all_default","--index rainfall,temperature,crop_sensitive,eto","temperate","R20mm",0
+"all_default","--index rainfall,temperature,crop_sensitive,eto","boundaries","R20mm",9
+"all_default","--index rainfall,temperature,crop_sensitive,eto","tropical","Rx1day",50.67
+"all_default","--index rainfall,temperature,crop_sensitive,eto","temperate","Rx1day",17.61
+"all_default","--index rainfall,temperature,crop_sensitive,eto","boundaries","Rx1day",24.9
+"all_default","--index rainfall,temperature,crop_sensitive,eto","tropical","Rx5day",80.58
+"all_default","--index rainfall,temperature,crop_sensitive,eto","temperate","Rx5day",39.77
+"all_default","--index rainfall,temperature,crop_sensitive,eto","boundaries","Rx5day",66.1
+"all_default","--index rainfall,temperature,crop_sensitive,eto","tropical","R95p",229.02
+"all_default","--index rainfall,temperature,crop_sensitive,eto","temperate","R95p",94.17
+"all_default","--index rainfall,temperature,crop_sensitive,eto","boundaries","R95p",146.2
+"all_default","--index rainfall,temperature,crop_sensitive,eto","tropical","R99p",100.91
+"all_default","--index rainfall,temperature,crop_sensitive,eto","temperate","R99p",33.56
+"all_default","--index rainfall,temperature,crop_sensitive,eto","boundaries","R99p",24.9
+"all_default","--index rainfall,temperature,crop_sensitive,eto","tropical","Rtotal",617.45
+"all_default","--index rainfall,temperature,crop_sensitive,eto","temperate","Rtotal",269.2
+"all_default","--index rainfall,temperature,crop_sensitive,eto","boundaries","Rtotal",678.9
+"all_default","--index rainfall,temperature,crop_sensitive,eto","tropical","SDII",14.70119048
+"all_default","--index rainfall,temperature,crop_sensitive,eto","temperate","SDII",7.691428571
+"all_default","--index rainfall,temperature,crop_sensitive,eto","boundaries","SDII",11.91052632
+"all_default","--index rainfall,temperature,crop_sensitive,eto","tropical","maxDT",40.2
+"all_default","--index rainfall,temperature,crop_sensitive,eto","temperate","maxDT",13.55
+"all_default","--index rainfall,temperature,crop_sensitive,eto","boundaries","maxDT",36
+"all_default","--index rainfall,temperature,crop_sensitive,eto","tropical","minDT",21.46
+"all_default","--index rainfall,temperature,crop_sensitive,eto","temperate","minDT",-10.18
+"all_default","--index rainfall,temperature,crop_sensitive,eto","boundaries","minDT",22.1
+"all_default","--index rainfall,temperature,crop_sensitive,eto","tropical","maxNT",31.34
+"all_default","--index rainfall,temperature,crop_sensitive,eto","temperate","maxNT",5.43
+"all_default","--index rainfall,temperature,crop_sensitive,eto","boundaries","maxNT",27.2
+"all_default","--index rainfall,temperature,crop_sensitive,eto","tropical","minNT",10.02
+"all_default","--index rainfall,temperature,crop_sensitive,eto","temperate","minNT",-18.43
+"all_default","--index rainfall,temperature,crop_sensitive,eto","boundaries","minNT",-2
+"all_default","--index rainfall,temperature,crop_sensitive,eto","tropical","DTR",9.515083333
+"all_default","--index rainfall,temperature,crop_sensitive,eto","temperate","DTR",6.485
+"all_default","--index rainfall,temperature,crop_sensitive,eto","boundaries","DTR",11.03416667
+"all_default","--index rainfall,temperature,crop_sensitive,eto","tropical","SU",74
+"all_default","--index rainfall,temperature,crop_sensitive,eto","temperate","SU",0
+"all_default","--index rainfall,temperature,crop_sensitive,eto","boundaries","SU",58
+"all_default","--index rainfall,temperature,crop_sensitive,eto","tropical","TR",29
+"all_default","--index rainfall,temperature,crop_sensitive,eto","temperate","TR",0
+"all_default","--index rainfall,temperature,crop_sensitive,eto","boundaries","TR",8
+"all_default","--index rainfall,temperature,crop_sensitive,eto","tropical","CFD",0
+"all_default","--index rainfall,temperature,crop_sensitive,eto","temperate","CFD",76
+"all_default","--index rainfall,temperature,crop_sensitive,eto","boundaries","CFD",2
+"all_default","--index rainfall,temperature,crop_sensitive,eto","tropical","WSDI",3
+"all_default","--index rainfall,temperature,crop_sensitive,eto","temperate","WSDI",6
+"all_default","--index rainfall,temperature,crop_sensitive,eto","boundaries","WSDI",20
+"all_default","--index rainfall,temperature,crop_sensitive,eto","tropical","CSDI",3
+"all_default","--index rainfall,temperature,crop_sensitive,eto","temperate","CSDI",4
+"all_default","--index rainfall,temperature,crop_sensitive,eto","boundaries","CSDI",15
+"all_default","--index rainfall,temperature,crop_sensitive,eto","tropical","T10p",15.55
+"all_default","--index rainfall,temperature,crop_sensitive,eto","temperate","T10p",-13.442
+"all_default","--index rainfall,temperature,crop_sensitive,eto","boundaries","T10p",12
+"all_default","--index rainfall,temperature,crop_sensitive,eto","tropical","T90p",36.436
+"all_default","--index rainfall,temperature,crop_sensitive,eto","temperate","T90p",6.047
+"all_default","--index rainfall,temperature,crop_sensitive,eto","boundaries","T90p",33
+"all_default","--index rainfall,temperature,crop_sensitive,eto","tropical","hts_mean_32",0.075
+"all_default","--index rainfall,temperature,crop_sensitive,eto","temperate","hts_mean_32",0
+"all_default","--index rainfall,temperature,crop_sensitive,eto","boundaries","hts_mean_32",0
+"all_default","--index rainfall,temperature,crop_sensitive,eto","tropical","hts_mean_35",0.01666666667
+"all_default","--index rainfall,temperature,crop_sensitive,eto","temperate","hts_mean_35",0
+"all_default","--index rainfall,temperature,crop_sensitive,eto","boundaries","hts_mean_35",0
+"all_default","--index rainfall,temperature,crop_sensitive,eto","tropical","hts_mean_38",0
+"all_default","--index rainfall,temperature,crop_sensitive,eto","temperate","hts_mean_38",0
+"all_default","--index rainfall,temperature,crop_sensitive,eto","boundaries","hts_mean_38",0
+"all_default","--index rainfall,temperature,crop_sensitive,eto","tropical","hts_max_36",0.1333333333
+"all_default","--index rainfall,temperature,crop_sensitive,eto","temperate","hts_max_36",0
+"all_default","--index rainfall,temperature,crop_sensitive,eto","boundaries","hts_max_36",0
+"all_default","--index rainfall,temperature,crop_sensitive,eto","tropical","hts_max_39",0.01666666667
+"all_default","--index rainfall,temperature,crop_sensitive,eto","temperate","hts_max_39",0
+"all_default","--index rainfall,temperature,crop_sensitive,eto","boundaries","hts_max_39",0
+"all_default","--index rainfall,temperature,crop_sensitive,eto","tropical","hts_max_42",0
+"all_default","--index rainfall,temperature,crop_sensitive,eto","temperate","hts_max_42",0
+"all_default","--index rainfall,temperature,crop_sensitive,eto","boundaries","hts_max_42",0
+"all_default","--index rainfall,temperature,crop_sensitive,eto","tropical","hse_31",0.45
+"all_default","--index rainfall,temperature,crop_sensitive,eto","temperate","hse_31",0
+"all_default","--index rainfall,temperature,crop_sensitive,eto","boundaries","hse_31",0.2916666667
+"all_default","--index rainfall,temperature,crop_sensitive,eto","tropical","hse_ms_31",31
+"all_default","--index rainfall,temperature,crop_sensitive,eto","temperate","hse_ms_31",0
+"all_default","--index rainfall,temperature,crop_sensitive,eto","boundaries","hse_ms_31",21
+"all_default","--index rainfall,temperature,crop_sensitive,eto","tropical","cdi_mean_22",4.298958333
+"all_default","--index rainfall,temperature,crop_sensitive,eto","temperate","cdi_mean_22",0
+"all_default","--index rainfall,temperature,crop_sensitive,eto","boundaries","cdi_mean_22",1.587916667
+"all_default","--index rainfall,temperature,crop_sensitive,eto","tropical","cdi_mean_23",3.298958333
+"all_default","--index rainfall,temperature,crop_sensitive,eto","temperate","cdi_mean_23",0
+"all_default","--index rainfall,temperature,crop_sensitive,eto","boundaries","cdi_mean_23",0.5879166667
+"all_default","--index rainfall,temperature,crop_sensitive,eto","tropical","cdi_mean_24",2.298958333
+"all_default","--index rainfall,temperature,crop_sensitive,eto","temperate","cdi_mean_24",0
+"all_default","--index rainfall,temperature,crop_sensitive,eto","boundaries","cdi_mean_24",0
+"all_default","--index rainfall,temperature,crop_sensitive,eto","tropical","cdi_max_27",4.0565
+"all_default","--index rainfall,temperature,crop_sensitive,eto","temperate","cdi_max_27",0
+"all_default","--index rainfall,temperature,crop_sensitive,eto","boundaries","cdi_max_27",2.105
+"all_default","--index rainfall,temperature,crop_sensitive,eto","tropical","cdi_max_28",3.0565
+"all_default","--index rainfall,temperature,crop_sensitive,eto","temperate","cdi_max_28",0
+"all_default","--index rainfall,temperature,crop_sensitive,eto","boundaries","cdi_max_28",1.105
+"all_default","--index rainfall,temperature,crop_sensitive,eto","tropical","cdi_max_29",2.0565
+"all_default","--index rainfall,temperature,crop_sensitive,eto","temperate","cdi_max_29",0
+"all_default","--index rainfall,temperature,crop_sensitive,eto","boundaries","cdi_max_29",0.105
+"all_default","--index rainfall,temperature,crop_sensitive,eto","tropical","lethal_43",0
+"all_default","--index rainfall,temperature,crop_sensitive,eto","temperate","lethal_43",0
+"all_default","--index rainfall,temperature,crop_sensitive,eto","boundaries","lethal_43",0
+"all_default","--index rainfall,temperature,crop_sensitive,eto","tropical","lethal_46",0
+"all_default","--index rainfall,temperature,crop_sensitive,eto","temperate","lethal_46",0
+"all_default","--index rainfall,temperature,crop_sensitive,eto","boundaries","lethal_46",0
+"all_default","--index rainfall,temperature,crop_sensitive,eto","tropical","lethal_49",0
+"all_default","--index rainfall,temperature,crop_sensitive,eto","temperate","lethal_49",0
+"all_default","--index rainfall,temperature,crop_sensitive,eto","boundaries","lethal_49",0
+"all_default","--index rainfall,temperature,crop_sensitive,eto","tropical","ETo",5.426330625
+"all_default","--index rainfall,temperature,crop_sensitive,eto","temperate","ETo",1.638725833
+"all_default","--index rainfall,temperature,crop_sensitive,eto","boundaries","ETo",5.278123667
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","tropical","MLDS",16
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","temperate","MLDS",12
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","boundaries","MLDS",8
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","tropical","MLWS",3
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","temperate","MLWS",5
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","boundaries","MLWS",4
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","tropical","R10mm",2
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","temperate","R10mm",3
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","boundaries","R10mm",4
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","tropical","R20mm",2
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","temperate","R20mm",0
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","boundaries","R20mm",4
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","tropical","Rx1day",50.67
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","temperate","Rx1day",15.95
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","boundaries","Rx1day",24.9
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","tropical","Rx5day",51.15
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","temperate","Rx5day",39.77
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","boundaries","Rx5day",63.5
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","tropical","R95p",73.17
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","temperate","R95p",28.55
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","boundaries","R95p",49.7
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","tropical","R99p",50.67
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","temperate","R99p",15.95
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","boundaries","R99p",24.9
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","tropical","Rtotal",111.8
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","temperate","Rtotal",80.15
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","boundaries","Rtotal",167.7
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","tropical","SDII",18.63333333
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","temperate","SDII",6.679166667
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","boundaries","SDII",16.77
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","tropical","maxDT",38.11
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","temperate","maxDT",0.66
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","boundaries","maxDT",32.9
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","tropical","minDT",28.65
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","temperate","minDT",-10.18
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","boundaries","minDT",22.2
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","tropical","maxNT",30.04
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","temperate","maxNT",-2.68
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","boundaries","maxNT",27
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","tropical","minNT",20.04
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","temperate","minNT",-18.43
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","boundaries","minNT",13.7
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","tropical","DTR",9.902
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","temperate","DTR",7.756333333
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","boundaries","DTR",7.903333333
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","tropical","SU",29
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","temperate","SU",0
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","boundaries","SU",9
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","tropical","TR",12
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","temperate","TR",0
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","boundaries","TR",2
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","tropical","CFD",0
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","temperate","CFD",30
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","boundaries","CFD",0
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","tropical","WSDI",2
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","temperate","WSDI",2
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","boundaries","WSDI",1
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","tropical","CSDI",1
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","temperate","CSDI",2
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","boundaries","CSDI",1
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","tropical","T10p",21.257
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","temperate","T10p",-15.188
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","boundaries","T10p",16.01
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","tropical","T90p",37.365
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","temperate","T90p",0.167
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","boundaries","T90p",32.12
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","tropical","hts_mean_32",0.1
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","temperate","hts_mean_32",0
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","boundaries","hts_mean_32",0
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","tropical","hts_mean_35",0
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","temperate","hts_mean_35",0
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","boundaries","hts_mean_35",0
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","tropical","hts_mean_38",0
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","temperate","hts_mean_38",0
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","boundaries","hts_mean_38",0
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","tropical","hts_max_36",0.2333333333
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","temperate","hts_max_36",0
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","boundaries","hts_max_36",0
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","tropical","hts_max_39",0
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","temperate","hts_max_39",0
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","boundaries","hts_max_39",0
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","tropical","hts_max_42",0
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","temperate","hts_max_42",0
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","boundaries","hts_max_42",0
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","tropical","hse_31",0.9
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","temperate","hse_31",0
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","boundaries","hse_31",0.1333333333
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","tropical","hse_ms_31",16
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","temperate","hse_ms_31",0
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","boundaries","hse_ms_31",2
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","tropical","cdi_mean_22",7.222
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","temperate","cdi_mean_22",0
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","boundaries","cdi_mean_22",2.261666667
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","tropical","cdi_mean_23",6.222
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","temperate","cdi_mean_23",0
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","boundaries","cdi_mean_23",1.261666667
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","tropical","cdi_mean_24",5.222
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","temperate","cdi_mean_24",0
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","boundaries","cdi_mean_24",0.2616666667
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","tropical","cdi_max_27",7.173
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","temperate","cdi_max_27",0
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","boundaries","cdi_max_27",1.213333333
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","tropical","cdi_max_28",6.173
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","temperate","cdi_max_28",0
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","boundaries","cdi_max_28",0.2133333333
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","tropical","cdi_max_29",5.173
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","temperate","cdi_max_29",0
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","boundaries","cdi_max_29",0
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","tropical","lethal_43",0
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","temperate","lethal_43",0
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","boundaries","lethal_43",0
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","tropical","lethal_46",0
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","temperate","lethal_46",0
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","boundaries","lethal_46",0
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","tropical","lethal_49",0
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","temperate","lethal_49",0
+"stage_30_59","--index rainfall,temperature,crop_sensitive --from 30 --to 59","boundaries","lethal_49",0
+"gdd_default","--index gdd","tropical","gdd",1955.875
+"gdd_default","--index gdd","temperate","gdd",0
+"gdd_default","--index gdd","boundaries","gdd",1630.55
+"gdd_b","--index gdd --tbase 8 --equation b --degree-days 500","tropical","gdd",2195.875
+"gdd_b","--index gdd --tbase 8 --equation b --degree-days 500","temperate","gdd",9.015
+"gdd_b","--index gdd --tbase 8 --equation b --degree-days 500","boundaries","gdd",1887.55
+"gdd_b","--index gdd --tbase 8 --equation b --degree-days 500","tropical","gdd_ndays",23
+"gdd_b","--index gdd --tbase 8 --equation b --degree-days 500","temperate","gdd_ndays",120
+"gdd_b","--index gdd --tbase 8 --equation b --degree-days 500","boundaries","gdd_ndays",32
+"gdd_c","--index gdd --tbase 10 --equation c --tbase-max 32 --degree-days 900","tropical","gdd",1876.635
+"gdd_c","--index gdd --tbase 10 --equation c --tbase-max 32 --degree-days 900","temperate","gdd",3.05
+"gdd_c","--index gdd --tbase 10 --equation c --tbase-max 32 --degree-days 900","boundaries","gdd",1635.15
+"gdd_c","--index gdd --tbase 10 --equation c --tbase-max 32 --degree-days 900","tropical","gdd_ndays",49
+"gdd_c","--index gdd --tbase 10 --equation c --tbase-max 32 --degree-days 900","temperate","gdd_ndays",120
+"gdd_c","--index gdd --tbase 10 --equation c --tbase-max 32 --degree-days 900","boundaries","gdd_ndays",63
+"crop_custom","--index crop_sensitive --hts-max 34,37 --hse 30,33 --cdi-mean 26 --cdi-max 30 --lethal 40 --hts-mean 30","tropical","hts_mean_30",0.2
+"crop_custom","--index crop_sensitive --hts-max 34,37 --hse 30,33 --cdi-mean 26 --cdi-max 30 --lethal 40 --hts-mean 30","temperate","hts_mean_30",0
+"crop_custom","--index crop_sensitive --hts-max 34,37 --hse 30,33 --cdi-mean 26 --cdi-max 30 --lethal 40 --hts-mean 30","boundaries","hts_mean_30",0.008333333333
+"crop_custom","--index crop_sensitive --hts-max 34,37 --hse 30,33 --cdi-mean 26 --cdi-max 30 --lethal 40 --hts-mean 30","tropical","hts_max_34",0.2666666667
+"crop_custom","--index crop_sensitive --hts-max 34,37 --hse 30,33 --cdi-mean 26 --cdi-max 30 --lethal 40 --hts-mean 30","temperate","hts_max_34",0
+"crop_custom","--index crop_sensitive --hts-max 34,37 --hse 30,33 --cdi-mean 26 --cdi-max 30 --lethal 40 --hts-mean 30","boundaries","hts_max_34",0.008333333333
+"crop_custom","--index crop_sensitive --hts-max 34,37 --hse 30,33 --cdi-mean 26 --cdi-max 30 --lethal 40 --hts-mean 30","tropical","hts_max_37",0.075
+"crop_custom","--index crop_sensitive --hts-max 34,37 --hse 30,33 --cdi-mean 26 --cdi-max 30 --lethal 40 --hts-mean 30","temperate","hts_max_37",0
+"crop_custom","--index crop_sensitive --hts-max 34,37 --hse 30,33 --cdi-mean 26 --cdi-max 30 --lethal 40 --hts-mean 30","boundaries","hts_max_37",0
+"crop_custom","--index crop_sensitive --hts-max 34,37 --hse 30,33 --cdi-mean 26 --cdi-max 30 --lethal 40 --hts-mean 30","tropical","hse_30",0.5333333333
+"crop_custom","--index crop_sensitive --hts-max 34,37 --hse 30,33 --cdi-mean 26 --cdi-max 30 --lethal 40 --hts-mean 30","temperate","hse_30",0
+"crop_custom","--index crop_sensitive --hts-max 34,37 --hse 30,33 --cdi-mean 26 --cdi-max 30 --lethal 40 --hts-mean 30","boundaries","hse_30",0.3583333333
+"crop_custom","--index crop_sensitive --hts-max 34,37 --hse 30,33 --cdi-mean 26 --cdi-max 30 --lethal 40 --hts-mean 30","tropical","hse_33",0.3166666667
+"crop_custom","--index crop_sensitive --hts-max 34,37 --hse 30,33 --cdi-mean 26 --cdi-max 30 --lethal 40 --hts-mean 30","temperate","hse_33",0
+"crop_custom","--index crop_sensitive --hts-max 34,37 --hse 30,33 --cdi-mean 26 --cdi-max 30 --lethal 40 --hts-mean 30","boundaries","hse_33",0.1666666667
+"crop_custom","--index crop_sensitive --hts-max 34,37 --hse 30,33 --cdi-mean 26 --cdi-max 30 --lethal 40 --hts-mean 30","tropical","hse_ms_30",44
+"crop_custom","--index crop_sensitive --hts-max 34,37 --hse 30,33 --cdi-mean 26 --cdi-max 30 --lethal 40 --hts-mean 30","temperate","hse_ms_30",0
+"crop_custom","--index crop_sensitive --hts-max 34,37 --hse 30,33 --cdi-mean 26 --cdi-max 30 --lethal 40 --hts-mean 30","boundaries","hse_ms_30",22
+"crop_custom","--index crop_sensitive --hts-max 34,37 --hse 30,33 --cdi-mean 26 --cdi-max 30 --lethal 40 --hts-mean 30","tropical","hse_ms_33",13
+"crop_custom","--index crop_sensitive --hts-max 34,37 --hse 30,33 --cdi-mean 26 --cdi-max 30 --lethal 40 --hts-mean 30","temperate","hse_ms_33",0
+"crop_custom","--index crop_sensitive --hts-max 34,37 --hse 30,33 --cdi-mean 26 --cdi-max 30 --lethal 40 --hts-mean 30","boundaries","hse_ms_33",20
+"crop_custom","--index crop_sensitive --hts-max 34,37 --hse 30,33 --cdi-mean 26 --cdi-max 30 --lethal 40 --hts-mean 30","tropical","cdi_mean_26",0.2989583333
+"crop_custom","--index crop_sensitive --hts-max 34,37 --hse 30,33 --cdi-mean 26 --cdi-max 30 --lethal 40 --hts-mean 30","temperate","cdi_mean_26",0
+"crop_custom","--index crop_sensitive --hts-max 34,37 --hse 30,33 --cdi-mean 26 --cdi-max 30 --lethal 40 --hts-mean 30","boundaries","cdi_mean_26",0
+"crop_custom","--index crop_sensitive --hts-max 34,37 --hse 30,33 --cdi-mean 26 --cdi-max 30 --lethal 40 --hts-mean 30","tropical","cdi_max_30",1.0565
+"crop_custom","--index crop_sensitive --hts-max 34,37 --hse 30,33 --cdi-mean 26 --cdi-max 30 --lethal 40 --hts-mean 30","temperate","cdi_max_30",0
+"crop_custom","--index crop_sensitive --hts-max 34,37 --hse 30,33 --cdi-mean 26 --cdi-max 30 --lethal 40 --hts-mean 30","boundaries","cdi_max_30",0
+"crop_custom","--index crop_sensitive --hts-max 34,37 --hse 30,33 --cdi-mean 26 --cdi-max 30 --lethal 40 --hts-mean 30","tropical","lethal_40",0
+"crop_custom","--index crop_sensitive --hts-max 34,37 --hse 30,33 --cdi-mean 26 --cdi-max 30 --lethal 40 --hts-mean 30","temperate","lethal_40",0
+"crop_custom","--index crop_sensitive --hts-max 34,37 --hse 30,33 --cdi-mean 26 --cdi-max 30 --lethal 40 --hts-mean 30","boundaries","lethal_40",0
+"eto_kc","--index eto --kc 0.8","tropical","ETo",4.3410645
+"eto_kc","--index eto --kc 0.8","temperate","ETo",1.310980667
+"eto_kc","--index eto --kc 0.8","boundaries","ETo",4.222498933
