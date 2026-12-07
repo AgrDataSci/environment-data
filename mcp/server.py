@@ -122,6 +122,8 @@ def mod(skill: str):
         spec.loader.exec_module(_mods[skill])
         if hasattr(_mods[skill], "open_store"):
             _mods[skill].open_store = kept(_mods[skill].open_store)  # its fetch() looks the name up at each call
+        if skill == "chirts-temperature":
+            _mods[skill].THREADS = 4  # each thread holds a 92 MB chunk of this store, and the skill's 32 need more memory than a small host has
     return _mods[skill]
 
 
