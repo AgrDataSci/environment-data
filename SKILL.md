@@ -83,4 +83,4 @@ Draw every map in the Equal Earth projection (EPSG:8857), the equal-area world m
 
 ## R users
 
-The fetch skills are Python. Run the script, then read the parquet output in R with `nanoparquet::read_parquet()` (small, no dependencies) or `arrow::read_parquet()`. `climate-hazards` is R, using climatrends; where R is not available it gives the definitions and reference values to compute the same indices in Python.
+The fetch skills are Python. Run the script, then read the parquet output in R with `nanoparquet::read_parquet()` (small, no dependencies) or `arrow::read_parquet()`. `climate-hazards` is R, using climatrends; where R is not available it runs the same indices with pyclimatrends, the Python port of climatrends, checked against reference values.

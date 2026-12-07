@@ -50,12 +50,13 @@ Base temperature, heat-sum target, thresholds, stage limits, season length and K
 
 ## Without R
 
-Check `Rscript --version` and the climatrends version first. When R is not available here and the user cannot run the command themselves, compute in Python as follows. Do not answer from general knowledge of the index names.
+Check `Rscript --version` and the climatrends version first. When R is not available here and the user cannot run the command themselves, compute in Python with [pyclimatrends](https://github.com/AgrDataSci/pyclimatrends), the port of climatrends 1.3.0 in maniva. Do not answer from general knowledge of the index names.
 
-1. Read [references/indices.md](references/indices.md) and implement each index exactly as written there, with pandas and numpy, on complete windows only.
-2. Run your code on [references/reference_series.csv](references/reference_series.csv) for every case in [references/reference_values.csv](references/reference_values.csv) (the `args` column gives the settings), and for late frost against [references/reference_late_frost.csv](references/reference_late_frost.csv). Every value must match within 1e-6 × max(1, |value|).
-3. Only then compute the user's indices. Report that they follow climatrends 1.3.0 definitions, were computed in Python, and passed the reference check.
-4. Keep that code in the user's session. maniva does not ship Python versions of its R packages, so do not add it to this repository or call it climatrends.
+1. Install it with `pip install "pyclimatrends @ git+https://github.com/AgrDataSci/pyclimatrends"` and read its `docs/r-to-python.md` and `docs/compatibility.md`. `from_environment_data()` reads the parquet output of the weather skills into the inputs of `rainfall()`, `temperature()`, `GDD()`, `crop_sensitive()`, `ETo()` and `late_frost()`.
+2. Run it on [references/reference_series.csv](references/reference_series.csv) for every case in [references/reference_values.csv](references/reference_values.csv) (the `args` column gives the settings), and for late frost against [references/reference_late_frost.csv](references/reference_late_frost.csv). Every value must match within 1e-6 × max(1, |value|). On the default case, pyclimatrends 1.3.0.0 matched all 120 values (7 Dec 2026).
+3. Where pyclimatrends cannot reproduce a case, such as a window rule of this script that it lacks, implement that index exactly as [references/indices.md](references/indices.md) defines it, with pandas and numpy, on complete windows only, and pass the same check.
+4. Only then compute the user's indices. Report that they follow climatrends 1.3.0 definitions, were computed in Python with the pyclimatrends version you installed, and passed the reference check. R stays the source of truth.
+5. Keep any code you wrote for step 3 in the user's session. Do not add it to this repository or call it climatrends. A missing index belongs in climatrends first, then in pyclimatrends.
 
 If a value does not match, the code is wrong. Fix it; never adjust the reference values or report unchecked results.
 

@@ -63,7 +63,7 @@ ln -s "$PWD"/environment-data/skills/* ~/.claude/skills/
 
 **Without an agent.** Run any script directly, e.g. `uv run skills/chirps-rainfall/scripts/fetch.py points.csv rain.parquet --start 2020-01-01`. When each point has its own date, such as a planting date, fetch a window per point: `--date-col planting_date --days 100`.
 
-**climate-hazards.** Needs R with [climatrends](https://github.com/AgrDataSci/climatrends) 1.3.0 or newer and nanoparquet. Run `Rscript skills/climate-hazards/scripts/indices.R weather.parquet indices.csv --index rainfall,temperature` on the fetched weather. Where R cannot run, its `references/` folder defines every index and holds reference values to check a Python version against.
+**climate-hazards.** Needs R with [climatrends](https://github.com/AgrDataSci/climatrends) 1.3.0 or newer and nanoparquet. Run `Rscript skills/climate-hazards/scripts/indices.R weather.parquet indices.csv --index rainfall,temperature` on the fetched weather. Where R cannot run, use [pyclimatrends](https://github.com/AgrDataSci/pyclimatrends), the Python port of climatrends, which reads these outputs with `from_environment_data()`. The `references/` folder defines every index and holds the reference values a Python run must match before it reports.
 
 **R users.** Run the scripts as above, then read the parquet outputs in R with `nanoparquet::read_parquet()`, a small package with no dependencies, or `arrow::read_parquet()` if you already use arrow.
 
