@@ -17,7 +17,6 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
-import xarray as xr
 from mcp import Client
 from starlette.testclient import TestClient
 
@@ -37,19 +36,11 @@ def server(monkeypatch, tmp_path):
         monkeypatch.setattr(tf.MODS[skill], "open_store", lambda a=(lat, lon, variables, descending): tf.store(*a))
     elevation = types.SimpleNamespace(fetch=lambda pts: pd.DataFrame({"id": pts.id, "elevation_m": (pts.lat * 100).astype("float32")}),
                                       validate_points=tf.MODS["elevation"].validate_points)
-    monkeypatch.setattr(srv, "_mods", {**{s: tf.MODS[s] for s in tf.WEATHER}, "elevation": elevation})
-    monkeypatch.setattr(srv, "_soil", {"ds": soil_store()})
+    monkeypatch.setattr(tf.MODS["soilgrids-soil"], "open_store", tf.soil_store)
+    monkeypatch.setattr(srv, "_mods", {**{s: tf.MODS[s] for s in [*tf.WEATHER, "soilgrids-soil"]}, "elevation": elevation})
     monkeypatch.setattr(srv, "FILES", tmp_path / "files")
     monkeypatch.setenv("CDSAPI_KEY", "test")
     return srv.server
-
-
-def soil_store() -> xr.Dataset:
-    """The 1 km store's layout on a 1 degree grid over Africa: each cell holds its latitude plus a tenth of the depth's midpoint."""
-    lat, lon, depth = np.arange(9.5, -10, -1.0), np.arange(-9.5, 45, 1.0), np.array(list(srv.SOIL_DEPTHS.values()))
-    cell = np.broadcast_to(lat[None, :, None] + depth[:, None, None] / 10, (len(depth), len(lat), len(lon))).copy()
-    cell[:, lat == -3.5, :] = np.nan  # a masked row, as a town is
-    return xr.Dataset({p: (("depth", "lat", "lon"), cell) for p in srv.SOURCES["soilgrids-soil"][1]}, coords={"depth": depth, "lat": lat, "lon": lon})
 
 
 def ask(server, name: str, **args) -> tuple[bool, str, pd.DataFrame | None]:

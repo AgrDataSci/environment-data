@@ -34,11 +34,8 @@ import time
 from datetime import date
 from pathlib import Path
 
-import aiohttp
 import anyio
-import numpy as np
 import pandas as pd
-import xarray as xr
 from pydantic import BaseModel, Field
 
 ROOT = Path(__file__).parents[1]
@@ -60,12 +57,6 @@ SOURCES = {
     "elevation": ("Copernicus DEM GLO-90, 90 m, a surface model", {"elevation_m": "m"}),
     "soilgrids-soil": ("SoilGrids 2.0, the 1 km means on a 1/120° grid", {"clay": "%", "sand": "%", "silt": "%", "soc": "g/kg", "nitrogen": "g/kg", "phh2o": "pH", "cec": "cmol(c)/kg", "bdod": "kg/dm³", "cfvo": "vol %", "wv0010": "vol %", "wv0033": "vol %", "wv1500": "vol %"}),
 }
-# Soil comes from the 1 km lon/lat Zarr copy of the ISRIC means that the soilgrids-soil skill documents ("Regional reads
-# at 1 km"), pinned to one commit. The 250 m files are left to the skill's script.
-SOIL_STORE = "https://huggingface.co/datasets/aaguilar90/soilgrids-v2-1km/resolve/4e1f8cf7094f35daf62d2b527a5eb4ad3bdf769b/soilgrids-v2-1km.zarr"
-SOIL_DEPTHS = {"0-5cm": 2.5, "5-15cm": 10.0, "15-30cm": 22.5, "30-60cm": 45.0, "60-100cm": 80.0}  # the store's depth is the layer's midpoint
-SOIL_PROPS = ["clay", "sand", "silt", "soc", "nitrogen", "phh2o", "cec", "bdod", "cfvo"]  # the default; the water contents are asked for by name
-SOIL_TOP = ["0-5cm", "5-15cm", "15-30cm"]
 SOIL = ("These are model predictions averaged over a cell of about 1 km, not measurements at the farm. The store was regridded from "
         "ISRIC's projection by nearest neighbour, so a point can hold the value of the neighbouring ISRIC cell. Means only: no prediction interval.")
 WEATHER = [s for s in SOURCES if s not in ("elevation", "soilgrids-soil")]
@@ -269,35 +260,6 @@ async def elevation(points: list[Point]) -> str:
     return answer(lines, out, 1)
 
 
-_soil: dict = {}
-
-
-def soil_store() -> xr.Dataset:
-    if "ds" not in _soil:  # opened once: the store's index is the slow part of a read
-        _soil["ds"] = xr.open_zarr(SOIL_STORE, consolidated=True, chunks={}, storage_options={"client_kwargs": {"trust_env": True}})
-    return _soil["ds"]
-
-
-def soil_1km(points: pd.DataFrame, properties: list[str], depths: list[str]) -> pd.DataFrame:
-    """One row per point, one column per property and depth (clay_0_5cm), from the cell each point falls in."""
-    units = SOURCES["soilgrids-soil"][1]
-    if bad := [x for x in properties if x not in units] + [x for x in depths if x not in SOIL_DEPTHS]:
-        raise ValueError(f"unknown {bad}; properties {', '.join(units)}; depths {', '.join(SOIL_DEPTHS)}")
-    points = mod("elevation").validate_points(points)
-    try:
-        ds = soil_store()
-        idx = {}
-        for col in ("lat", "lon"):  # -1 when off the grid or blank; it reads the last cell, then is masked
-            half = abs(float(ds[col][1] - ds[col][0])) / 2 + 1e-5  # slack: the store rounds its coordinates, and a point on a cell edge must not fall off the grid
-            idx[col] = xr.DataArray(ds.indexes[col].get_indexer(points[col], method="nearest", tolerance=half), dims="pt")
-        sub = ds[properties].sel(depth=[SOIL_DEPTHS[d] for d in depths]).isel(idx).compute(num_workers=32)  # reads wait on the network, not the CPU
-    except (OSError, aiohttp.ClientError) as exc:
-        raise ConnectionError(f"could not read the soil store on huggingface.co ({exc}).") from None
-    on_grid = ((idx["lat"] >= 0) & (idx["lon"] >= 0)).values
-    out = {f"{p}_{d.replace('-', '_')}": np.where(on_grid, sub[p].sel(depth=SOIL_DEPTHS[d]).values, np.nan) for p in properties for d in depths}
-    return pd.DataFrame({"id": points.id.values, **out})
-
-
 def soil_units(properties: list[str]) -> str:
     return ", ".join(f"{p} {SOURCES['soilgrids-soil'][1][p]}" for p in properties)
 
@@ -309,8 +271,9 @@ async def soil(points: list[Point], properties: list[str] | None = None, depths:
     properties: any of clay, sand, silt, soc, nitrogen, phh2o, cec, bdod, cfvo, and the water contents wv0010, wv0033 and wv1500
       (at 10, 33 and 1500 kPa). Default: the first nine.
     depths: any of 0-5cm, 5-15cm, 15-30cm, 30-60cm, 60-100cm. Default: the first three."""
-    properties, depths = properties or SOIL_PROPS, depths or SOIL_TOP
-    out = await call(soil_1km, frame(points), properties, depths)
+    skill = mod("soilgrids-soil")
+    properties, depths = properties or skill.DEFAULT_PROPS.split(","), depths or skill.DEFAULT_DEPTHS.split(",")
+    out = await call(skill.fetch, frame(points), properties, depths)  # the skill's default: the 1 km means
     lines = ["source: soilgrids-soil, " + SOURCES["soilgrids-soil"][0] + " (the Zarr copy on Hugging Face of ISRIC's 1 km files)",
              f"units: {soil_units(properties)}", SOIL, "Towns, water, ice and bare rock are masked and come back empty.", *gaps(out, list(out.columns[1:]))]
     return answer(lines, out)

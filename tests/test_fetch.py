@@ -54,6 +54,29 @@ def store(lat: str, lon: str, variables: list[str], descending: bool) -> xr.Data
     return xr.Dataset({v: (("time", lat, lon), doy.copy()) for v in variables}, coords={"time": time, lat: lats, lon: lons})
 
 
+def soil_store() -> xr.Dataset:
+    """The 1 km soil store's layout on a 1 degree grid over Africa: each cell holds its latitude plus a tenth of the depth's midpoint."""
+    soil = MODS["soilgrids-soil"]
+    lat, lon, depth = np.arange(9.5, -10, -1.0), np.arange(-9.5, 45, 1.0), np.array(list(soil.STORE_DEPTHS.values()))
+    cell = np.broadcast_to(lat[None, :, None] + depth[:, None, None] / 10, (len(depth), len(lat), len(lon))).copy()
+    cell[:, lat == -3.5, :] = np.nan  # a masked row, as a town is
+    return xr.Dataset({p: (("depth", "lat", "lon"), cell) for p in soil.STORE_PROPS}, coords={"depth": depth, "lat": lat, "lon": lon})
+
+
+def test_soil_defaults_to_the_1km_store(monkeypatch):
+    soil = MODS["soilgrids-soil"]
+    monkeypatch.setattr(soil, "open_store", soil_store)
+    edge, off = {"id": "edge", "lat": 6.0, "lon": 2.0}, {"id": "off", "lat": 40.0, "lon": 2.0}
+    out = soil.fetch(pd.concat([POINTS, pd.DataFrame([edge, off])]), ["clay", "wv0033"], ["0-5cm", "30-60cm"]).set_index("id")
+    assert list(out.columns) == ["clay_0_5cm", "clay_30_60cm", "wv0033_0_5cm", "wv0033_30_60cm"]
+    assert out.loc["a"].tolist() == [5.75, 10.0, 5.75, 10.0] and out.loc["c", "clay_0_5cm"] == 5.75  # the cell centred on 5.5 N
+    assert out.loc["edge", "clay_0_5cm"] in (5.75, 6.75)  # on a cell edge: one of its two cells, not off the grid
+    assert out.loc[["b", "d", "off"]].isna().all().all()  # masked, no coordinates, off the grid
+    for args in ({"props": ["ocs"]}, {"depths": ["100-200cm"]}, {"stat": "Q0.05"}):  # only at 250 m
+        with pytest.raises(ValueError, match="250 m has"):
+            soil.fetch(POINTS, **{"props": ["clay"], "depths": ["0-5cm"], **args})
+
+
 @pytest.fixture(params=WEATHER)
 def weather(request, monkeypatch):
     mod, (lat, lon, variables, descending, column, scale) = MODS[request.param], STORES[request.param]
