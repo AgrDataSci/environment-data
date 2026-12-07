@@ -136,6 +136,17 @@ def test_notes_come_from_the_skill(server):
 
 
 
+def test_values_are_never_rounded(monkeypatch, tmp_path):
+    """0.996 mm rounded to 1.00 would turn a three-day dry spell into a one-day one at a 1 mm cutoff."""
+    rain = pd.DataFrame({"id": ["a"] * 3, "precip_mm": np.array([0.2, 0.996, 0.2], dtype="float32"), "total": [12.300000190734863] * 3})
+    shown = pd.read_csv(io.StringIO(srv.answer([], rain).split("\n\n")[1]))
+    assert shown.precip_mm.tolist() == [0.2, 0.996, 0.2] and shown.total[0] == 12.3  # no float32 noise either
+    monkeypatch.setattr(srv, "FILES", tmp_path)
+    monkeypatch.setattr(srv, "MAX_VALUES", 2)
+    saved = srv.answer([], rain).split("full table: ")[1].splitlines()[0]
+    assert pd.read_parquet(saved).precip_mm.tolist() == rain.precip_mm.tolist()  # the file holds the script's values as they were
+
+
 def stopped(server, monkeypatch, code: str) -> str:
     """The elevation tool's answer when its script runs this Python code instead."""
     monkeypatch.setattr(srv, "RUN", [sys.executable, "-c", code])

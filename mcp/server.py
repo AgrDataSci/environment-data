@@ -169,20 +169,24 @@ def save(table: pd.DataFrame) -> str:
     return f"{PUBLIC_URL}/files/{name}.parquet (the same address ending in .csv gives it as CSV)"
 
 
-def answer(lines: list[str], table: pd.DataFrame, decimals: int = 2, shorter: tuple[tuple[str, pd.DataFrame], ...] = ()) -> str:
-    """The lines, then the table as CSV. A table over MAX_VALUES is saved as a file instead, and the message shows the
-    first of `shorter` (what it is, the table) that fits, or else the table's first rows."""
-    def rounded(t: pd.DataFrame) -> pd.DataFrame:
-        return t.astype({c: "float64" for c in t.select_dtypes("floating")}).round(decimals)  # float32 would print 22.700001
-    table, lines = rounded(table), [*lines, f"retrieved: {date.today()}"]
+def exact(table: pd.DataFrame) -> pd.DataFrame:
+    """Each number at float32 precision, in its shortest form: 0.996, not 0.9959999918937683, and never rounded, which
+    could move a value across a threshold such as 1 mm of rain. float32 holds more digits than any source here is accurate to."""
+    return table.assign(**{c: pd.to_numeric(table[c].astype("float32").astype(str)) for c in table.select_dtypes("floating")})
+
+
+def answer(lines: list[str], table: pd.DataFrame, shorter: tuple[tuple[str, pd.DataFrame], ...] = ()) -> str:
+    """The lines, then the table as CSV. A table over MAX_VALUES is saved as a file, exactly as the script returned it,
+    and the message shows the first of `shorter` (what it is, the table) that fits, or else the table's first rows."""
+    lines = [*lines, f"retrieved: {date.today()}"]
     if table.size > MAX_VALUES:
         where = save(table)
-        what, shown = next(((w, rounded(t)) for w, t in shorter if t.size <= MAX_VALUES), ("its first rows", table.head(max(1, MAX_VALUES // len(table.columns)))))
+        what, shown = next(((w, t) for w, t in shorter if t.size <= MAX_VALUES), ("its first rows", table.head(max(1, MAX_VALUES // len(table.columns)))))
         lines += [f"full table: {where}",
                   f"The full table has {len(table):,} rows, too many for a message, so it is a Parquet file, kept for an hour. Give the user where it is.",
                   f"shown here: {what}"]
         table = shown
-    return "\n".join([*lines, f"rows: {len(table)}", "", table.to_csv(index=False)])
+    return "\n".join([*lines, f"rows: {len(table)}", "", exact(table).to_csv(index=False)])
 
 
 def gaps(table: pd.DataFrame, columns: list[str], by: str = "id") -> list[str]:
@@ -254,7 +258,7 @@ async def elevation(points: list[Point]) -> str:
     out = await run("elevation", frame(points))
     lines = ["source: elevation, " + SOURCES["elevation"][0], "units: elevation_m in metres", GRIDDED,
              "It is a surface model: values include tree canopy and buildings.", *gaps(out, ["elevation_m"])]
-    return answer(lines, out, 1)
+    return answer(lines, out)
 
 
 def soil_units(properties: list[str]) -> str:
