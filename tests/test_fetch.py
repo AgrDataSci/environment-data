@@ -63,7 +63,7 @@ def weather(request, monkeypatch):
 
 def test_shared_helpers_are_identical():
     """Each skill is self-contained, so the helpers are copied. This catches a copy that drifts."""
-    shared = {"validate_points": SKILLS, "select_daily": WEATHER, "periods": WEATHER, "cli_points": WEATHER, "chc_client": ["chirps-rainfall", "chirts-temperature"]}
+    shared = {"validate_points": SKILLS, "select_daily": WEATHER, "periods": WEATHER, "cli_points": WEATHER, "chc_client": ["chirps-rainfall", "chirts-temperature"], "chc_offer": ["chirps-rainfall", "chirts-temperature"]}
     for name, skills in shared.items():
         assert len({inspect.getsource(getattr(MODS[s], name)) for s in skills}) == 1, name
 
@@ -110,12 +110,22 @@ def test_a_failed_read_points_to_check(weather, monkeypatch):
 
 
 @pytest.mark.parametrize("skill", ["chirps-rainfall", "chirts-temperature"])
-def test_a_blocked_store_falls_back_to_chc(skill, monkeypatch):
+def test_a_blocked_store_reads_chc_only_when_asked(skill, monkeypatch):
     mod, (lat, lon, variables, descending, column, scale) = MODS[skill], STORES[skill]
     monkeypatch.setattr(mod, "open_store", lambda: (_ for _ in ()).throw(OSError("blocked")))
     monkeypatch.setattr(mod, "open_chc", lambda *_: store(lat, lon, variables, False))  # CHC files run south to north
-    out = mod.fetch(POINTS, "2023-03-01", "2023-03-05")
+    with pytest.raises(ConnectionError, match="--chc") as stopped:  # slow, so not without asking
+        mod.fetch(POINTS, "2023-03-01", "2023-03-05")
+    assert "MCP server" in str(stopped.value) and "point-years" in str(stopped.value)
+    out = mod.fetch(POINTS, "2023-03-01", "2023-03-05", chc=True)
     assert out[out.id == "a"][column].iloc[0] == pytest.approx(6.0 * scale, rel=1e-5)
+
+
+def test_the_chc_estimate_counts_point_years():
+    mod = MODS["chirts-temperature"]
+    points = pd.DataFrame({"id": ["a", "b", "c"], "lat": [1.0, 2.0, None], "lon": [1.0, 2.0, 3.0], "date": ["2020-11-01", "2021-03-01", "2021-03-01"]})
+    assert "(3 point-years" in mod.chc_offer(points, 100)  # a crosses into 2021; c has no coordinates
+    assert "about 2 hours" in mod.chc_offer(pd.concat([points] * 60, ignore_index=True), 100)  # 180 point-years at 45 s
 
 
 def test_window_outside_the_store_fails(weather):

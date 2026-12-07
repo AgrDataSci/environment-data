@@ -6,10 +6,12 @@
 
     uv run fetch.py points.csv out.parquet --start 2020-01-01 [--end 2025-12-31]
     uv run fetch.py points.csv out.parquet --date-col planting_date --days 100
+    uv run fetch.py points.csv out.parquet --start 2020-01-01 --chc
 
 points.csv needs columns id, lat, lon. Writes CSV if out ends in .csv, else parquet. end defaults to the latest day in the store.
 With --date-col each point gets its own window, from its date (day 0) to --days later.
-If Hugging Face is unreachable, it reads the same data from the CHC server's yearly NetCDF files instead."""
+If Hugging Face is unreachable it stops, saying how long the CHC server's yearly NetCDF files would take. --chc lets it
+read them instead."""
 
 import argparse
 import sys
@@ -27,6 +29,7 @@ FALLBACK = ["data.chc.ucsb.edu"]  # or this, the producer's own server
 CHC = "https://data.chc.ucsb.edu/experimental/CHIRTS-ERA5/{v}/netcdf/daily/"
 NETWORK = (OSError, aiohttp.ClientError)
 THREADS = 32  # reads wait on the network, not the CPU
+CHC_SECONDS = 45  # per point-year from the CHC server, which allows a few requests a second
 TMAX_OK = 60  # a few source pixels hold impossible values; mask above this
 
 
@@ -56,6 +59,20 @@ def open_chc(points: pd.DataFrame, days: int | None) -> xr.Dataset:
             raise ValueError(f"no CHIRTS-ERA5 {name} files on {FALLBACK[0]} for {day0.min().year} to {last}")
         parts.append(xr.concat([xr.open_dataset(fs.open(u, block_size=2**20), engine="h5netcdf", chunks={}).temp for u in urls], "time").rename(name))
     return xr.merge(parts, join="inner").rename(latitude="lat", longitude="lon")
+
+
+def chc_offer(points: pd.DataFrame, days: int | None) -> str:
+    """What reading the CHC server instead would cost, and the choices, for the message of a blocked store."""
+    located = points[points.lat.notna() & points.lon.notna()]
+    day0 = pd.to_datetime(located.date)
+    last = day0 + pd.to_timedelta(days, "D") if days is not None else pd.Series(pd.Timestamp.now(), index=day0.index)
+    point_years = int((last.dt.year - day0.dt.year + 1).sum())
+    minutes = point_years * CHC_SECONDS / 60
+    when = "under a minute" if minutes < 1 else f"about {minutes:.0f} minutes" if minutes < 90 else f"about {minutes / 60:.0f} hours"
+    return (f"The same data is on {FALLBACK[0]}, the producer's own server, but it is slow: {when} for this request "
+            f"({point_years} point-years; points close together cost less). If the environment-data MCP server is connected, use it instead. "
+            f"If not, run again with --chc (chc=True in fetch) to read {FALLBACK[0]}; over 10 minutes, ask the user first. "
+            "See 'If the script cannot run' in this skill's SKILL.md.")
 
 
 def validate_points(points: pd.DataFrame) -> pd.DataFrame:
@@ -135,14 +152,18 @@ def daily(ds: xr.Dataset, points: pd.DataFrame, days: int | None) -> pd.DataFram
     return df[["id", "date", "day", "tmax_c", "tmin_c", "cell_lat", "cell_lon"]].astype({"tmax_c": "float32", "tmin_c": "float32"})
 
 
-def fetch(points: pd.DataFrame, start: str | None = None, end: str | None = None, days: int | None = None) -> pd.DataFrame:
-    """One period for all points (start, end), or with days a window per point from its `date` column."""
+def fetch(points: pd.DataFrame, start: str | None = None, end: str | None = None, days: int | None = None, chc: bool = False) -> pd.DataFrame:
+    """One period for all points (start, end), or with days a window per point from its `date` column.
+
+    chc: if the store is blocked, read the CHC server instead, which is far slower. Without it a blocked store stops the read."""
     keep_day = days is not None
     points, days = periods(validate_points(points), start, end, days)
     try:
         out = daily(open_store(), points, days)
     except NETWORK as exc:  # a block, or a 404 if the store moved; check.py tells which
-        print(f"could not read {HOSTS[0]} ({exc}); reading {FALLBACK[0]} instead, which is slower", file=sys.stderr)
+        if not chc:  # the slow server only when asked for: the MCP server, if connected, is much faster
+            raise ConnectionError(f"could not read {HOSTS[0]} ({exc}). If the network blocks it, run scripts/check.py. {chc_offer(points, days)}") from None
+        print(f"could not read {HOSTS[0]} ({exc}); reading {FALLBACK[0]} instead, as --chc allows", file=sys.stderr)
         try:
             out = daily(open_chc(points, days), points, days)
         except NETWORK as exc:
@@ -155,9 +176,10 @@ if __name__ == "__main__":
     p.add_argument("points"), p.add_argument("out"), p.add_argument("--start"), p.add_argument("--end")
     p.add_argument("--date-col", help="column with one date per point, such as the planting date")
     p.add_argument("--days", type=int, help="days to fetch after each point's date; 100 gives days 0 to 100")
+    p.add_argument("--chc", action="store_true", help="if Hugging Face is blocked, read the CHC server instead (30 to 60 s per point-year, so slow)")
     a = p.parse_args()
     points = cli_points(p, a)
-    out = fetch(points, a.start, a.end, a.days)
+    out = fetch(points, a.start, a.end, a.days, chc=a.chc)
     out.to_csv(a.out, index=False) if a.out.endswith(".csv") else out.to_parquet(a.out, index=False, compression="zstd")
     sea = out[["tmax_c", "tmin_c"]].isna().all(axis=1).groupby(out.id).all()
     print(f"{out.id.nunique()} points, {out.date.min()} to {out.date.max()}, {len(out):,} rows -> {a.out}")

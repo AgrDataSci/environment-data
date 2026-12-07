@@ -63,9 +63,9 @@ The scripts read remote stores, and `uv` installs their packages on first run, s
 | `elevation` | `copernicus-dem-90m.s3.amazonaws.com` |
 | `soilgrids-soil` | `files.isric.org`; regional 1 km reads also need `huggingface.co` and its download host |
 
-The CHIRPS and CHIRTS scripts switch to `data.chc.ucsb.edu`, the producer's own server, by themselves when their first host is blocked. That is the same data and needs no action; report which host was used. `python3 scripts/check.py [skill ...]` tests them with the standard library only, so it runs where nothing can be installed. When a script cannot read its store, its error names the host and points here.
+When their store is blocked, the CHIRPS and CHIRTS scripts stop and estimate how long `data.chc.ucsb.edu` (same data, 20 to 60 s per point-year) would take. Prefer the MCP server; without it, rerun with `--chc`, asking the user first if the estimate is over 10 minutes. `python3 scripts/check.py [skill ...]` tests them with the standard library only, so it runs where nothing can be installed. When a script cannot read its store, its error names the host and points here.
 
-When a host is blocked, run `scripts/check.py` once, report what it prints, then follow "Script first, server second". Do not try other tools, mirrors or sources; the built-in CHC fallback is the only exception.
+When a host is blocked, run `scripts/check.py` once, report what it prints, then follow "Script first, server second". Do not try other tools, mirrors or sources.
 
 ## Rules
 
