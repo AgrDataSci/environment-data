@@ -1,15 +1,5 @@
-# what mcp/server.py needs; Gradio itself comes from the space
+# what mcp/server.py needs; Gradio itself comes from the space. uv runs each skill's script, which installs its own packages.
 mcp>=1.21,<3  # Gradio pins 1.x; the server runs on both
-xarray
-zarr>=3
-icechunk
-dask
-fsspec
-aiohttp
-aiohttp-retry
-h5netcdf
-h5py
 pandas
 pyarrow
-rasterio
-numpy
+uv

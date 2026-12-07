@@ -21,7 +21,7 @@ import xarray as xr
 
 STORE = "https://arco.datastores.ecmwf.int/cadl-arco-geo-001/arco/sis_agrometeorological_indicators/all/geoChunked.zarr"
 HOSTS = ["arco.datastores.ecmwf.int"]  # what a firewall must allow
-THREADS = 32  # reads wait on the network, not the CPU
+THREADS = int(os.environ.get("FETCH_THREADS", 32))  # reads wait on the network, not the CPU; fewer use less memory
 # friendly name -> (store variable, scale, offset) so that value = store * scale + offset
 VARS = {
     "srad": ("Solar_Radiation_Flux", 1e-6, 0),  # J m-2 d-1 -> MJ m-2 d-1

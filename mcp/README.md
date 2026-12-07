@@ -2,7 +2,7 @@
 
 For an AI assistant whose network blocks the data stores, [`server.py`](server.py) serves the skills over the [Model Context Protocol](https://modelcontextprotocol.io): the server reads the stores and the assistant asks it. It is optional. The skills in [`skills/`](../skills) run without it, and nothing here starts unless you start it. Agents use it only when the scripts cannot run ([SKILL.md](../SKILL.md#script-first-server-second)).
 
-Its tools are `elevation`, `soil` and `daily_weather` for any points, and `sources`, `source_notes` and `check_network`. Every answer states its source, grid, units and dates, then gives the values as CSV. Soil comes from the 1 km means only, read from the [Zarr copy on Hugging Face](../skills/soilgrids-soil/SKILL.md#regional-reads-at-1-km); for 250 m values and prediction intervals, run the skill's script.
+Its tools are `elevation`, `soil` and `daily_weather` for any points, and `sources`, `source_notes` and `check_network`. Each data tool runs a skill's script as a command, as an agent would, in its own process: the server relies on nothing but the scripts' documented command lines, and returns the same values. Every answer states its source, grid, units and dates, then gives the values as CSV. Soil comes from the 1 km means only, read from the [Zarr copy on Hugging Face](../skills/soilgrids-soil/SKILL.md#regional-reads-at-1-km); for 250 m values and prediction intervals, run the skill's script.
 
 Run these from the root of the repository. The server needs only [`uv`](https://docs.astral.sh/uv/getting-started/installation/), which fetches Python and the packages on first run.
 

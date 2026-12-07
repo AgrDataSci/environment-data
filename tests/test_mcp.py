@@ -11,14 +11,14 @@ import asyncio
 import inspect
 import io
 import sys
-import types
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import pytest
-from mcp import Client
 from starlette.testclient import TestClient
+
+from mcp import Client
 
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "tests"))
@@ -30,14 +30,8 @@ POINTS = [{"id": "a", "lat": 5.1, "lon": 2.2, "date": "2023-02-01"}, {"id": "b",
 
 @pytest.fixture
 def server(monkeypatch, tmp_path):
-    """The server on synthetic weather and soil stores, with elevation faked and its saved files in a folder of the test."""
-    for skill in tf.WEATHER:
-        lat, lon, variables, descending, _, _ = tf.STORES[skill]
-        monkeypatch.setattr(tf.MODS[skill], "open_store", lambda a=(lat, lon, variables, descending): tf.store(*a))
-    elevation = types.SimpleNamespace(fetch=lambda pts: pd.DataFrame({"id": pts.id, "elevation_m": (pts.lat * 100).astype("float32")}),
-                                      validate_points=tf.MODS["elevation"].validate_points)
-    monkeypatch.setattr(tf.MODS["soilgrids-soil"], "open_store", tf.soil_store)
-    monkeypatch.setattr(srv, "_mods", {**{s: tf.MODS[s] for s in [*tf.WEATHER, "soilgrids-soil"]}, "elevation": elevation})
+    """The server running fake_skill.py in place of each skill's script, with its saved files in a folder of the test."""
+    monkeypatch.setattr(srv, "RUN", [sys.executable, str(ROOT / "tests" / "fake_skill.py")])
     monkeypatch.setattr(srv, "FILES", tmp_path / "files")
     monkeypatch.setenv("CDSAPI_KEY", "test")
     return srv.server
@@ -60,20 +54,15 @@ def test_static_tools_say_which_points_have_no_values(server):
     assert "no values at all" in text and "'d'" in text
 
 
-def test_soil_is_the_1km_store_only(server):
-    _, text, table = ask(server, "soil", points=[*POINTS, {"id": "edge", "lat": 6.0, "lon": 2.0}, {"id": "off", "lat": 40.0, "lon": 2.0}],
-                         properties=["clay", "wv0033"], depths=["0-5cm", "30-60cm"])
-    assert list(table.columns) == ["id", "clay_0_5cm", "clay_30_60cm", "wv0033_0_5cm", "wv0033_30_60cm"] and "clay %, wv0033 vol %" in text
-    got = table.set_index("id")
-    assert got.loc["a"].tolist() == [5.75, 10.0, 5.75, 10.0] and got.loc["c", "clay_0_5cm"] == 5.75  # the cell centred on 5.5 N
-    assert got.loc["edge", "clay_0_5cm"] in (5.75, 6.75)  # on a cell edge: one of its two cells, not off the grid
-    assert got.loc[["b", "d", "off"]].isna().all().all() and "['b', 'd', 'off']" in text  # masked, no coordinates, off the grid
+def test_soil_is_the_1km_means_through_the_script(server):
+    _, text, table = ask(server, "soil", points=POINTS, properties=["clay", "soc"], depths=["0-5cm", "30-60cm"])
+    assert list(table.columns) == ["id", "clay_0_5cm", "clay_30_60cm", "soc_0_5cm", "soc_30_60cm"] and "clay %, soc g/kg" in text
+    assert table.set_index("id").loc["a", "clay_0_5cm"] == 5.1 and "['b', 'd']" in text  # b is masked here, d has no coordinates
     assert "1 km" in text and "250" not in text
-    _, text, table = ask(server, "soil", points=POINTS)
-    assert len(table.columns) == 1 + 9 * 3 and "wv0010_0_5cm" not in table
-    for args in ({"properties": ["ocs"]}, {"depths": ["100-200cm"]}):  # what only the 250 m files or ISRIC's own hold
-        failed, text, _ = ask(server, "soil", points=POINTS, **args)
-        assert failed, args
+    _, text, table = ask(server, "soil", points=POINTS)  # the script's defaults
+    assert len(table.columns) == 1 + 9 * 3 and "clay %" in text
+    failed, text, _ = ask(server, "soil", points=POINTS, properties=["rain"])
+    assert failed and "unknown ['rain']" in text and "ValueError" not in text  # the script's message, without the error's name
     assert not {"stat", "resolution"} & set(inspect.signature(srv.soil).parameters)
 
 
@@ -139,15 +128,6 @@ def test_a_large_table_goes_to_a_file(server, monkeypatch):
     assert len(list(srv.FILES.glob("*.parquet"))) == 1  # a new file clears out the old ones
 
 
-def test_a_store_is_opened_once_a_day(monkeypatch):
-    opened = []
-    store = srv.kept(lambda: opened.append("store") or len(opened))
-    assert store() == store() == 1
-    monkeypatch.setattr(srv, "date", types.SimpleNamespace(today=lambda: "tomorrow"))
-    assert store() == store() == 2
-    assert srv.mod("chirps-rainfall").open_store.__qualname__.startswith("kept")  # a skill loaded by the server keeps its store
-
-
 def test_notes_come_from_the_skill(server):
     _, text, _ = ask(server, "source_notes", source="soilgrids-soil")
     assert "## Cite" in text and "## Caveats" in text and "10.5194/soil-7-217-2021" in text and "## Run" not in text
@@ -156,13 +136,22 @@ def test_notes_come_from_the_skill(server):
 
 
 
-def test_a_blocked_store_is_the_servers_own_network(server, monkeypatch):
-    """A skill's network error tells a client to use the server; from the server it must not."""
-    def blocked(*_):
-        raise ConnectionError("could not read example.org (refused). If the network blocks it, run scripts/check.py, then see 'If the script cannot run' in this skill's SKILL.md")
-    monkeypatch.setattr(srv._mods["elevation"], "fetch", blocked)
+def stopped(server, monkeypatch, code: str) -> str:
+    """The elevation tool's answer when its script runs this Python code instead."""
+    monkeypatch.setattr(srv, "RUN", [sys.executable, "-c", code])
     failed, text, _ = ask(server, "elevation", points=POINTS)
-    assert failed and "example.org" in text and "check_network" in text and "SKILL.md" not in text
+    assert failed
+    return text
+
+
+def test_a_script_that_stops_is_explained(server, monkeypatch):
+    blocked = "raise ConnectionError(\"could not read example.org (refused). If the network blocks it, run scripts/check.py, then see 'If the script cannot run' in this skill's SKILL.md\")"
+    text = stopped(server, monkeypatch, blocked)  # a skill's message tells a client to use the server; from the server it must not
+    assert "example.org" in text and "check_network" in text and "SKILL.md" not in text
+    text = stopped(server, monkeypatch, "import os, signal; os.kill(os.getpid(), signal.SIGKILL)")  # as the host does when memory runs out
+    assert "lack of memory" in text
+    monkeypatch.setattr(srv, "MAX_SECONDS", 1)
+    assert "was stopped" in stopped(server, monkeypatch, "import time; time.sleep(30)")
 
 
 if __name__ == "__main__":

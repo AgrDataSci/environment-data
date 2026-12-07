@@ -14,6 +14,7 @@ If Hugging Face is unreachable it stops, saying how long the CHC server's yearly
 read them instead."""
 
 import argparse
+import os
 import sys
 
 import aiohttp
@@ -28,7 +29,7 @@ HOSTS = ["huggingface.co"]  # what a firewall must allow, plus the download host
 FALLBACK = ["data.chc.ucsb.edu"]  # or this, the producer's own server
 CHC = "https://data.chc.ucsb.edu/experimental/CHIRTS-ERA5/{v}/netcdf/daily/"
 NETWORK = (OSError, aiohttp.ClientError)
-THREADS = 32  # reads wait on the network, not the CPU
+THREADS = int(os.environ.get("FETCH_THREADS", 32))  # reads wait on the network, not the CPU; fewer use less memory
 CHC_SECONDS = 45  # per point-year from the CHC server, which allows a few requests a second
 TMAX_OK = 60  # a few source pixels hold impossible values; mask above this
 

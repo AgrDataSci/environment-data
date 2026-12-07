@@ -1,13 +1,14 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["mcp>=1.21,<3", "xarray", "zarr>=3", "icechunk", "dask", "fsspec", "aiohttp", "aiohttp-retry", "h5netcdf", "h5py", "pandas", "pyarrow", "rasterio", "numpy"]
+# dependencies = ["mcp>=1.21,<3", "pandas", "pyarrow"]
 # ///
 """The skills as an MCP server, for agents whose own network blocks the data stores: the server fetches, the agent asks.
 
     uv run mcp/server.py           on this machine, over stdio (Claude Code, Claude Desktop)
     uv run mcp/server.py --http    over HTTP at http://HOST:PORT/mcp, to host anywhere and add as a connector
 
-Every tool calls the fetch() of a skill and returns text: where the values come from, then CSV. A table too large for
+Every tool runs a skill's script, as a user would, and returns text: where the values come from, then CSV. The scripts'
+command lines are all the server relies on, and each read is its own process, so one that runs out of memory ends alone. A table too large for
 a chat message is saved as a Parquet file for an hour, and the answer gives a summary and where to get the file.
 Settings are environment variables, so the same file runs on a laptop, a container or a hosted space:
 
@@ -18,12 +19,12 @@ Settings are environment variables, so the same file runs on a laptop, a contain
   MAX_POINTS        points per call (200)
   MAX_VALUES        values, rows times columns, a call returns in its message (3000); a larger table goes to a file
   MAX_POINT_DAYS    point-days a call reads from a weather store (1500000); a read of that size takes minutes
-  MAX_READS         store reads running at once, across all calls (2); each holds hundreds of MB, so more need more memory"""
+  MAX_READS         store reads running at once, across all calls (2); each holds hundreds of MB, so more need more memory
+  MAX_SECONDS       how long one read may run before it is stopped (900)"""
 
 import argparse
 import asyncio
 import functools
-import importlib.util
 import os
 import re
 import secrets
@@ -43,6 +44,9 @@ MAX_POINTS = int(os.environ.get("MAX_POINTS", 200))
 MAX_VALUES = int(os.environ.get("MAX_VALUES", 3000))  # about 10,000 tokens of CSV
 MAX_POINT_DAYS = int(os.environ.get("MAX_POINT_DAYS", 1_500_000))
 READS = anyio.CapacityLimiter(int(os.environ.get("MAX_READS", 2)))  # further reads wait their turn rather than run the host out of memory
+MAX_SECONDS = int(os.environ.get("MAX_SECONDS", 900))
+RUN = ["uv", "run", "--quiet"]  # how a skill's script runs; each script installs its own packages
+THREADS = {"chirts-temperature": 4}  # each CHIRTS thread holds a 92 MB chunk, and the default 32 need more memory than a small host has
 HOST, PORT, PATH = os.environ.get("HOST", "127.0.0.1"), int(os.environ.get("PORT", 8000)), os.environ.get("MCP_PATH", "/mcp")
 # Where users reach the server, for links to saved files. A Hugging Face space says its own; without one, a file is given as a path.
 PUBLIC_URL = (os.environ.get("PUBLIC_URL") or ("https://" + os.environ["SPACE_HOST"] if "SPACE_HOST" in os.environ else "")).rstrip("/")
@@ -88,7 +92,6 @@ except ModuleNotFoundError:  # mcp 1.x
     from mcp.server.fastmcp.exceptions import ToolError
     server = FastMCP("environment-data", host=HOST, port=PORT, **ABOUT, **HTTP)
     http_app, serve = server.streamable_http_app, functools.partial(server.run, "streamable-http")
-_mods: dict = {}
 
 
 class Point(BaseModel):
@@ -98,44 +101,44 @@ class Point(BaseModel):
     date: str | None = Field(None, description="the point's own day 0 (YYYY-MM-DD), such as its planting date; only for daily_weather with days")
 
 
-def kept(open_store):
-    """A skill's open_store, opened once and reused by every call: opening is seconds of each read. A store gains days,
-    so it is opened again each day."""
-    held = {}
-    def opened():
-        if held.get("day") != date.today():
-            held.update(store=open_store(), day=date.today())
-        return held["store"]
-    return opened
-
-
-def mod(skill: str):
-    if skill not in _mods:
-        spec = importlib.util.spec_from_file_location(skill.replace("-", "_") + "_fetch", ROOT / "skills" / skill / "scripts" / "fetch.py")
-        _mods[skill] = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(_mods[skill])
-        if hasattr(_mods[skill], "open_store"):
-            _mods[skill].open_store = kept(_mods[skill].open_store)  # its fetch() looks the name up at each call
-        if skill == "chirts-temperature":
-            _mods[skill].THREADS = 4  # each thread holds a 92 MB chunk of this store, and the skill's 32 need more memory than a small host has
-    return _mods[skill]
-
-
 def frame(points: list[Point]) -> pd.DataFrame:
     if not 0 < len(points) <= MAX_POINTS:
         raise ValueError(f"give 1 to {MAX_POINTS} points per call; got {len(points)}")
     return pd.DataFrame([p.model_dump() for p in points]).astype({"id": str})
 
 
-async def call(fn, *args, **kwargs):
-    """A fetch blocks while it reads, so it runs in a thread, at most MAX_READS at once. A skill that stops with a message
-    becomes a tool error."""
-    def run():
-        try:
-            return fn(*args, **kwargs)
-        except SystemExit as exc:
-            raise ToolError(str(exc)) from None
-    return await anyio.to_thread.run_sync(run, limiter=READS)
+def has_cds_key() -> bool:
+    """Whether AgERA5 can be read here: the agera5-climate script finds its key the same two ways."""
+    return bool(os.environ.get("CDSAPI_KEY")) or (Path.home() / ".cdsapirc").exists()
+
+
+def failure(stderr: str, returncode: int) -> str:
+    """What a caller can act on, from a script that stopped: its last line, without the Python error's name."""
+    if returncode < 0:  # stopped by a signal, as the host does to a process that runs out of memory
+        return f"the read was stopped (signal {-returncode}), most likely for lack of memory. Ask for fewer points or a shorter period."
+    last = [line for line in stderr.strip().splitlines() if line.strip()][-1:] or ["the script stopped without a message"]
+    if last[0].startswith("ConnectionError: "):  # a skill's message sends the client here; here it is the server that is cut off
+        return (last[0].removeprefix("ConnectionError: ").split(" If the network")[0] + " This server cannot reach the store right now; "
+                "check_network says which hosts it reaches. Do not estimate the values.")
+    return re.sub(r"^\w+(Error|Exception): ", "", last[0])
+
+
+async def run(skill: str, points: pd.DataFrame, *args: str) -> pd.DataFrame:
+    """Run a skill's script on the points, as a user would, and read its output. At most MAX_READS run at once."""
+    script = ROOT / "skills" / skill / "scripts" / "fetch.py"
+    environment = {**os.environ, "FETCH_THREADS": str(THREADS[skill])} if skill in THREADS else None
+    with tempfile.TemporaryDirectory() as folder:
+        given, out = Path(folder, "points.csv"), Path(folder, "out.parquet")
+        points.to_csv(given, index=False)
+        async with READS:
+            try:
+                with anyio.fail_after(MAX_SECONDS):  # on timeout the process is killed
+                    done = await anyio.run_process([*RUN, str(script), str(given), str(out), *args], check=False, env=environment)
+            except TimeoutError:
+                raise ToolError(f"the read took more than {MAX_SECONDS // 60} minutes and was stopped. Ask for fewer points or a shorter period.") from None
+        if done.returncode:
+            raise ToolError(failure(done.stderr.decode(errors="replace"), done.returncode))
+        return pd.read_parquet(out)
 
 
 def tool(fn):
@@ -145,9 +148,6 @@ def tool(fn):
     async def wrapped(*args, **kwargs):
         try:
             return await fn(*args, **kwargs)
-        except ConnectionError as exc:  # a skill's message sends the client here; here it is the server that is cut off
-            raise ToolError(str(exc).split(" If the network")[0] + " This server cannot reach the store right now; check_network says which hosts it reaches. "
-                            "Do not estimate the values.") from None
         except (ValueError, OSError) as exc:
             raise ToolError(str(exc)) from None
     return server.tool()(wrapped)
@@ -226,11 +226,8 @@ async def sources() -> str:
     lines = []
     for name, (label, units) in SOURCES.items():
         note = ""
-        if name == "agera5-climate":
-            try:
-                mod(name).cds_key()
-            except SystemExit:
-                note = "  [not available: this server has no CDS key]"
+        if name == "agera5-climate" and not has_cds_key():
+            note = "  [not available: this server has no CDS key]"
         lines.append(f"{name}: {label}{note}\n  " + ", ".join(f"{v} ({u})" for v, u in units.items()))
     lines.append(f"limits per call: {MAX_POINTS} points and {MAX_POINT_DAYS:,} point-days read from a weather store. "
                  f"A table over {MAX_VALUES:,} values, rows times columns, is saved as a file and the result says where it is.")
@@ -254,7 +251,7 @@ async def source_notes(source: str) -> str:
 @tool
 async def elevation(points: list[Point]) -> str:
     """Surface elevation in metres for each point, from the Copernicus 90 m DEM."""
-    out = await call(mod("elevation").fetch, frame(points))
+    out = await run("elevation", frame(points))
     lines = ["source: elevation, " + SOURCES["elevation"][0], "units: elevation_m in metres", GRIDDED,
              "It is a surface model: values include tree canopy and buildings.", *gaps(out, ["elevation_m"])]
     return answer(lines, out, 1)
@@ -271,9 +268,9 @@ async def soil(points: list[Point], properties: list[str] | None = None, depths:
     properties: any of clay, sand, silt, soc, nitrogen, phh2o, cec, bdod, cfvo, and the water contents wv0010, wv0033 and wv1500
       (at 10, 33 and 1500 kPa). Default: the first nine.
     depths: any of 0-5cm, 5-15cm, 15-30cm, 30-60cm, 60-100cm. Default: the first three."""
-    skill = mod("soilgrids-soil")
-    properties, depths = properties or skill.DEFAULT_PROPS.split(","), depths or skill.DEFAULT_DEPTHS.split(",")
-    out = await call(skill.fetch, frame(points), properties, depths)  # the skill's default: the 1 km means
+    chosen = [*(["--props", ",".join(properties)] if properties else []), *(["--depths", ",".join(depths)] if depths else [])]
+    out = await run("soilgrids-soil", frame(points), "--res", "1000", *chosen)  # without a choice, the script's own defaults
+    properties = list(dict.fromkeys(column.split("_")[0] for column in out.columns[1:]))
     lines = ["source: soilgrids-soil, " + SOURCES["soilgrids-soil"][0] + " (the Zarr copy on Hugging Face of ISRIC's 1 km files)",
              f"units: {soil_units(properties)}", SOIL, "Towns, water, ice and bare rock are masked and come back empty.", *gaps(out, list(out.columns[1:]))]
     return answer(lines, out)
@@ -307,14 +304,16 @@ async def daily_weather(points: list[Point], variables: list[str] | None = None,
         raise ValueError(f"{len(pts)} points x {span} days; a call reads 1 to {MAX_POINT_DAYS:,} point-days. Ask for fewer points or a shorter period.")
     if summary not in ("daily", "monthly", "total"):
         raise ValueError("summary is 'daily', 'monthly' or 'total'")
-    if any(known[v] == "agera5-climate" for v in variables):
-        await call(mod("agera5-climate").cds_key)  # no key: say so before the other sources are read
+    if any(known[v] == "agera5-climate" for v in variables) and not has_cds_key():  # say so before the other sources are read
+        raise ToolError("No CDS key on this server, so the AgERA5 variables are not available. Ask for the others.")
     keys = ["id", "date"] if days is None else ["id", "date", "day"]
     wanted = {skill: cols for skill in WEATHER if (cols := [v for v in variables if known[v] == skill])}
 
+    period = ["--start", start, "--end", end] if days is None else ["--date-col", "date", "--days", str(days)]
+
     async def read(skill: str, cols: list[str]) -> pd.DataFrame:
-        kwargs = {"names": cols} if skill == "agera5-climate" else {}
-        return (await call(mod(skill).fetch, pts, start, end, days=days, **kwargs))[[*keys, *cols]]
+        chosen = ["--vars", ",".join(cols)] if skill == "agera5-climate" else []
+        return (await run(skill, pts, *period, *chosen))[[*keys, *cols]]
 
     tables = await asyncio.gather(*(read(skill, cols) for skill, cols in wanted.items()))  # each store at once: the reads wait on the network
 

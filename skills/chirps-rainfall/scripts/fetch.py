@@ -14,6 +14,7 @@ If the S3 store is unreachable it stops, saying how long the CHC server's yearly
 read them instead."""
 
 import argparse
+import os
 import sys
 import warnings
 
@@ -30,7 +31,7 @@ HOSTS = ["dynamical-ucsb-chc-chirps.s3.us-west-2.amazonaws.com"]  # what a firew
 FALLBACK = ["data.chc.ucsb.edu"]  # or this, the producer's own server
 CHC = "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/daily/final/rnl/netcdf/byYear/"
 NETWORK = (OSError, aiohttp.ClientError, icechunk.StorageError)
-THREADS = 32  # reads wait on the network, not the CPU
+THREADS = int(os.environ.get("FETCH_THREADS", 32))  # reads wait on the network, not the CPU; fewer use less memory
 CHC_SECONDS = 20  # per point-year from the CHC server, which allows a few requests a second
 
 
