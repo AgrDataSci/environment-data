@@ -164,5 +164,15 @@ def test_notes_come_from_the_skill(server):
     assert "not available" not in text and "saved as a file" in text and "tricot" not in text
 
 
+
+def test_a_blocked_store_is_the_servers_own_network(server, monkeypatch):
+    """A skill's network error tells a client to use the server; from the server it must not."""
+    def blocked(*_):
+        raise ConnectionError("could not read example.org (refused). If the network blocks it, run scripts/check.py, then see 'If the script cannot run' in this skill's SKILL.md")
+    monkeypatch.setattr(srv._mods["elevation"], "fetch", blocked)
+    failed, text, _ = ask(server, "elevation", points=POINTS)
+    assert failed and "example.org" in text and "check_network" in text and "SKILL.md" not in text
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))

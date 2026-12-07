@@ -74,6 +74,7 @@ GRIDDED = "Values are gridded estimates for the cell a point falls in, not stati
 
 INSTRUCTIONS = f"""Daily weather, elevation and soil for points such as farms and trial sites, fetched by this server so the client needs no access to the data stores. It is the environment layer of maniva.
 
+- If the environment-data skill scripts run here and reach their stores, use them instead: they do more. This server is for when they cannot.
 - Points are WGS84 decimal degrees with a unique id each. Never shift or guess coordinates to obtain values.
 - {GRIDDED} Report the source, grid, units, dates and retrieval date each result states, and the points and days without values. Never estimate or fill in a value.
 - Before reporting values, call source_notes for the source: it gives the caveats and what to cite. Never invent a DOI, licence or date.
@@ -153,6 +154,9 @@ def tool(fn):
     async def wrapped(*args, **kwargs):
         try:
             return await fn(*args, **kwargs)
+        except ConnectionError as exc:  # a skill's message sends the client here; here it is the server that is cut off
+            raise ToolError(str(exc).split(" If the network")[0] + " This server cannot reach the store right now; check_network says which hosts it reaches. "
+                            "Do not estimate the values.") from None
         except (ValueError, OSError) as exc:
             raise ToolError(str(exc)) from None
     return server.tool()(wrapped)
@@ -288,7 +292,7 @@ def soil_1km(points: pd.DataFrame, properties: list[str], depths: list[str]) -> 
             idx[col] = xr.DataArray(ds.indexes[col].get_indexer(points[col], method="nearest", tolerance=half), dims="pt")
         sub = ds[properties].sel(depth=[SOIL_DEPTHS[d] for d in depths]).isel(idx).compute(num_workers=32)  # reads wait on the network, not the CPU
     except (OSError, aiohttp.ClientError) as exc:
-        raise ConnectionError(f"could not read the soil store on huggingface.co ({exc}); check_network tells what this server reaches") from None
+        raise ConnectionError(f"could not read the soil store on huggingface.co ({exc}).") from None
     on_grid = ((idx["lat"] >= 0) & (idx["lon"] >= 0)).values
     out = {f"{p}_{d.replace('-', '_')}": np.where(on_grid, sub[p].sel(depth=SOIL_DEPTHS[d]).values, np.nan) for p in properties for d in depths}
     return pd.DataFrame({"id": points.id.values, **out})
