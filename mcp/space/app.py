@@ -12,8 +12,8 @@ import sys
 from pathlib import Path
 
 if os.environ.get("SPACES_ZERO_GPU"):
-    # Hugging Face's ZeroGPU hardware stops an app that marks no function as using the GPU. Nothing here uses one,
-    # and CPU basic hardware suits this server better; this only lets it start where ZeroGPU is what the space has.
+    # Hugging Face's ZeroGPU hardware stops an app that marks no function as using the GPU. Nothing here uses one;
+    # this only lets the server start on ZeroGPU, which is the hardware its space runs on.
     import spaces  # before gradio, which it hooks into
 
     @spaces.GPU

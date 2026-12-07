@@ -23,6 +23,6 @@ https://<owner>-<space>.hf.space/mcp
 
 The code, the sources and what to cite are in [AgrDataSci/environment-data](https://github.com/AgrDataSci/environment-data). This space holds `mcp/server.py`, `scripts/` and `skills/` of that repository, with `app.py`, `requirements.txt` and this file from its `mcp/space/`.
 
-It needs no GPU: CPU basic hardware is enough.
+It uses no GPU. It runs on ZeroGPU hardware, where `app.py` marks one unused function as using the GPU so that the space starts; CPU hardware works too.
 
 Settings, as variables and secrets of the space: `CDSAPI_KEY` turns on the AgERA5 variables, `MCP_PATH` moves the endpoint to a path of your choice, and `MAX_POINTS`, `MAX_VALUES` and `MAX_POINT_DAYS` bound what one call may ask for. A table too large for a message is saved on the space for an hour and linked from the answer.
