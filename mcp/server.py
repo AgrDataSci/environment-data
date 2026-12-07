@@ -17,9 +17,11 @@ Settings are environment variables, so the same file runs on a laptop, a contain
   CDSAPI_KEY        turns on the AgERA5 variables
   MAX_POINTS        points per call (200)
   MAX_VALUES        values, rows times columns, a call returns in its message (3000); a larger table goes to a file
-  MAX_POINT_DAYS    point-days a call reads from a weather store (1500000); a read of that size takes minutes"""
+  MAX_POINT_DAYS    point-days a call reads from a weather store (1500000); a read of that size takes minutes
+  MAX_READS         store reads running at once, across all calls (2); each holds hundreds of MB, so more need more memory"""
 
 import argparse
+import asyncio
 import functools
 import importlib.util
 import os
@@ -34,7 +36,6 @@ from pathlib import Path
 
 import aiohttp
 import anyio
-import dask
 import numpy as np
 import pandas as pd
 import xarray as xr
@@ -44,6 +45,7 @@ ROOT = Path(__file__).parents[1]
 MAX_POINTS = int(os.environ.get("MAX_POINTS", 200))
 MAX_VALUES = int(os.environ.get("MAX_VALUES", 3000))  # about 10,000 tokens of CSV
 MAX_POINT_DAYS = int(os.environ.get("MAX_POINT_DAYS", 1_500_000))
+READS = anyio.CapacityLimiter(int(os.environ.get("MAX_READS", 2)))  # further reads wait their turn rather than run the host out of memory
 HOST, PORT, PATH = os.environ.get("HOST", "127.0.0.1"), int(os.environ.get("PORT", 8000)), os.environ.get("MCP_PATH", "/mcp")
 # Where users reach the server, for links to saved files. A Hugging Face space says its own; without one, a file is given as a path.
 PUBLIC_URL = (os.environ.get("PUBLIC_URL") or ("https://" + os.environ["SPACE_HOST"] if "SPACE_HOST" in os.environ else "")).rstrip("/")
@@ -134,13 +136,14 @@ def frame(points: list[Point]) -> pd.DataFrame:
 
 
 async def call(fn, *args, **kwargs):
-    """A fetch blocks while it reads, so it runs in a thread. A skill that stops with a message becomes a tool error."""
+    """A fetch blocks while it reads, so it runs in a thread, at most MAX_READS at once. A skill that stops with a message
+    becomes a tool error."""
     def run():
         try:
             return fn(*args, **kwargs)
         except SystemExit as exc:
             raise ToolError(str(exc)) from None
-    return await anyio.to_thread.run_sync(run)
+    return await anyio.to_thread.run_sync(run, limiter=READS)
 
 
 def tool(fn):
@@ -189,7 +192,7 @@ def answer(lines: list[str], table: pd.DataFrame, decimals: int = 2, shorter: tu
 
 def gaps(table: pd.DataFrame, columns: list[str], by: str = "id") -> list[str]:
     """Which points lack values, said in words: a blank cell alone is easy to miss."""
-    empty = table.groupby(by)[columns].apply(lambda g: g.isna().all().all())
+    empty = table[columns].isna().all(axis=1).groupby(table[by]).all()
     some = table[columns].isna().any(axis=1).groupby(table[by]).sum()
     some = some[(some > 0) & ~empty.reindex(some.index)]
     def listed(ids: list) -> str:
@@ -283,8 +286,7 @@ def soil_1km(points: pd.DataFrame, properties: list[str], depths: list[str]) -> 
         for col in ("lat", "lon"):  # -1 when off the grid or blank; it reads the last cell, then is masked
             half = abs(float(ds[col][1] - ds[col][0])) / 2 + 1e-5  # slack: the store rounds its coordinates, and a point on a cell edge must not fall off the grid
             idx[col] = xr.DataArray(ds.indexes[col].get_indexer(points[col], method="nearest", tolerance=half), dims="pt")
-        with dask.config.set(num_workers=32):  # reads wait on the network, not the CPU
-            sub = ds[properties].sel(depth=[SOIL_DEPTHS[d] for d in depths]).isel(idx).compute()
+        sub = ds[properties].sel(depth=[SOIL_DEPTHS[d] for d in depths]).isel(idx).compute(num_workers=32)  # reads wait on the network, not the CPU
     except (OSError, aiohttp.ClientError) as exc:
         raise ConnectionError(f"could not read the soil store on huggingface.co ({exc}); check_network tells what this server reaches") from None
     on_grid = ((idx["lat"] >= 0) & (idx["lon"] >= 0)).values
@@ -341,30 +343,36 @@ async def daily_weather(points: list[Point], variables: list[str] | None = None,
     if any(known[v] == "agera5-climate" for v in variables):
         await call(mod("agera5-climate").cds_key)  # no key: say so before the other sources are read
     keys = ["id", "date"] if days is None else ["id", "date", "day"]
-    out, lines = None, []
-    for skill in WEATHER:
-        if not (cols := [v for v in variables if known[v] == skill]):
-            continue
-        m = mod(skill)
+    wanted = {skill: cols for skill in WEATHER if (cols := [v for v in variables if known[v] == skill])}
+
+    async def read(skill: str, cols: list[str]) -> pd.DataFrame:
         kwargs = {"names": cols} if skill == "agera5-climate" else {}
-        got = (await call(m.fetch, pts, start, end, days=days, **kwargs))[[*keys, *cols]]
-        out = got if out is None else out.merge(got, how="outer", on=keys)
-        lines.append(f"source: {skill}, {SOURCES[skill][0]}; " + ", ".join(f"{c} in {SOURCES[skill][1][c]}" for c in cols))
-    out = out.sort_values(keys[:2], ignore_index=True)
-    lines += [f"dates: {out.date.min()} to {out.date.max()}", GRIDDED, *gaps(out, variables)]
-    if nodate := sorted(set(pts.id) - set(out.id)):
-        lines.append(f"no date, so no window fetched: {nodate}")
-    if summary != "daily":
-        lines.append(SUMMARY)
-    table = summarise(out, ["id"], variables, summary)
-    coarser = {"daily": ["monthly", "total"], "monthly": ["total"], "total": []}[summary] if table.size > MAX_VALUES else []
-    return answer(lines, table, shorter=tuple((f"the '{c}' summary. {SUMMARY}", summarise(out, ["id"], variables, c)) for c in coarser))
+        return (await call(mod(skill).fetch, pts, start, end, days=days, **kwargs))[[*keys, *cols]]
+
+    tables = await asyncio.gather(*(read(skill, cols) for skill, cols in wanted.items()))  # each store at once: the reads wait on the network
+
+    def report() -> str:
+        out = functools.reduce(lambda a, b: a.merge(b, how="outer", on=keys), tables).sort_values(keys[:2], ignore_index=True)
+        lines = [f"source: {skill}, {SOURCES[skill][0]}; " + ", ".join(f"{c} in {SOURCES[skill][1][c]}" for c in cols) for skill, cols in wanted.items()]
+        lines += [f"dates: {out.date.min()} to {out.date.max()}", GRIDDED, *gaps(out, variables)]
+        if nodate := sorted(set(pts.id) - set(out.id)):
+            lines.append(f"no date, so no window fetched: {nodate}")
+        if summary != "daily":
+            lines.append(SUMMARY)
+        table = summarise(out, ["id"], variables, summary)
+        coarser = {"daily": ["monthly", "total"], "monthly": ["total"], "total": []}[summary] if table.size > MAX_VALUES else []
+        return answer(lines, table, shorter=tuple((f"the '{c}' summary. {SUMMARY}", summarise(out, ["id"], variables, c)) for c in coarser))
+
+    return await anyio.to_thread.run_sync(report)  # merging, summarising and saving a large table take seconds that other calls should not wait
 
 
 @tool
 async def check_network() -> str:
     """Which data stores this server can reach right now. Call it when a tool fails to connect."""
-    done = await call(subprocess.run, [sys.executable, str(ROOT / "scripts" / "check.py")], capture_output=True, text=True, timeout=300)
+    try:  # not behind the reads: it is what a caller asks when they seem stuck
+        done = await anyio.to_thread.run_sync(lambda: subprocess.run([sys.executable, str(ROOT / "scripts" / "check.py")], capture_output=True, text=True, timeout=300))
+    except subprocess.TimeoutExpired:
+        raise ToolError("the network check took more than 5 minutes; the stores may be slow or out of reach") from None
     return (done.stdout + done.stderr).strip()
 
 
