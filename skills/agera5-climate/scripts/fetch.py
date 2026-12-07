@@ -15,7 +15,6 @@ import argparse
 import os
 from pathlib import Path
 
-import dask
 import numpy as np
 import pandas as pd
 import xarray as xr
@@ -105,8 +104,9 @@ def select_daily(ds, points, days, lat, lon):
         idx[name] = xr.DataArray(near, dims="pt", coords={"pt": points.id.values})
     one = (day0 == day0[0]).all()  # one period for all: a plain slice is far cheaper than a per-point time index
     idx["time"] = slice(ti[0, 0], ti[0, -1] + 1) if one else xr.DataArray(ti, dims=("pt", "day"))
-    with dask.config.set(num_workers=THREADS):
-        sub = ds.isel(idx).compute()
+    # num_workers given to this read alone: dask.config.set is shared by every thread, so a server running several reads
+    # at once would mix up their thread counts
+    sub = ds.isel(idx).compute(num_workers=THREADS)
     if one:
         sub = sub.assign_coords(day=("time", np.arange(days + 1))).swap_dims(time="day").transpose("pt", "day")
     keep = (idx[lat] >= 0) & (idx[lon] >= 0)
