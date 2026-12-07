@@ -13,6 +13,7 @@ If the S3 store is unreachable, it reads the same data from the CHC server's yea
 
 import argparse
 import sys
+import warnings
 
 import dask
 import numpy as np
@@ -34,7 +35,11 @@ THREADS = 32  # reads wait on the network, not the CPU
 def open_store() -> xr.Dataset:
     storage = icechunk.s3_storage(bucket=STORE[0], prefix=STORE[1], region="us-west-2", anonymous=True)
     session = icechunk.Repository.open(storage).readonly_session("main")
-    return xr.open_zarr(session.store, consolidated=False, chunks={})
+    # Dask pieces the size of the store's chunks. chunks={} would take its shards instead, 3 GB each once unpacked, and
+    # load a whole one for every year a point needs: slow, and more memory than a small machine has.
+    with warnings.catch_warnings():
+        warnings.filterwarnings("ignore", "The specified chunks separate the stored chunks")  # it takes a shard for a chunk
+        return xr.open_zarr(session.store, consolidated=False, chunks={"time": 365, "latitude": 60, "longitude": 60})
 
 
 async def chc_client(**_):
