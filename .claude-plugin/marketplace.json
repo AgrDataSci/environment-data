@@ -1,0 +1,8 @@
+{
+  "name": "agrdatasci",
+  "owner": { "name": "AgrDataSci" },
+  "description": "maniva layers from AgrDataSci",
+  "plugins": [
+    { "name": "environment-data", "source": "./", "description": "Daily weather, elevation, soil and climate indices for points, with the hosted MCP server as fallback" }
+  ]
+}

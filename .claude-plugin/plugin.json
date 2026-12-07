@@ -1,0 +1,11 @@
+{
+  "name": "environment-data",
+  "version": "0.1.0",
+  "description": "Daily weather, elevation, soil and climate indices for farms and trial sites, as skills with a hosted MCP server as fallback. The environment layer of maniva.",
+  "author": { "name": "AgrDataSci" },
+  "homepage": "https://github.com/AgrDataSci/environment-data",
+  "repository": "https://github.com/AgrDataSci/environment-data",
+  "license": "MIT",
+  "privacyPolicyUrl": "https://github.com/AgrDataSci/environment-data/blob/main/PRIVACY.md",
+  "keywords": ["weather", "soil", "elevation", "agriculture", "tricot", "maniva"]
+}

@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "environment-data": { "type": "streamable-http", "url": "https://environment-data-mcp-120094384910.us-west1.run.app/mcp" }
+  }
+}
