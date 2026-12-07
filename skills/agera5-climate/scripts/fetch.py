@@ -145,7 +145,7 @@ def fetch(points: pd.DataFrame, start: str | None = None, end: str | None = None
     try:
         out = daily(open_store(), points, days, names)
     except OSError as exc:  # a block, or a 404 if the store moved; check.py tells which
-        raise ConnectionError(f"could not read {', '.join(HOSTS)} ({exc}). If the network blocks it, run scripts/check.py; see 'Network' in the repository SKILL.md") from None
+        raise ConnectionError(f"could not read {', '.join(HOSTS)} ({exc}). If the network blocks it, run scripts/check.py, then see 'If the script cannot run' in this skill's SKILL.md") from None
     return out if keep_day else out.drop(columns="day")
 
 

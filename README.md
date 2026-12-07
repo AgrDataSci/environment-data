@@ -69,7 +69,7 @@ ln -s "$PWD"/environment-data/skills/* ~/.claude/skills/
 
 ## MCP server
 
-For an AI assistant whose network blocks the data stores, [`mcp/`](mcp) holds a server that reads the stores for it, over the [Model Context Protocol](https://modelcontextprotocol.io). It is optional: the skills do not need it, and nothing starts it unless you do. See [`mcp/README.md`](mcp/README.md).
+For an AI assistant whose network blocks the data stores, [`mcp/`](mcp) holds a server that reads the stores for it, over the [Model Context Protocol](https://modelcontextprotocol.io). It is optional: the skills do not need it, and nothing starts it unless you do. Agents use it only when the scripts cannot run. See [`mcp/README.md`](mcp/README.md).
 
 ## Network
 

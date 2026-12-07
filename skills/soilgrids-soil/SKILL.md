@@ -25,7 +25,7 @@ Expect about 20 to 30 s for 1,000 points and the default 27 layers. Each layer c
 
 Use `--res 1000` when point locations are uncertain by more than a few hundred metres, such as tricot sites, which are displaced up to 1.5 km for privacy. A 1 km average then describes the area the farm is in better than one 250 m cell. It has the mean only, so prediction intervals stay at 250 m.
 
-The script needs `pypi.org` and `files.pythonhosted.org` on first run and `files.isric.org` for the data. If it reports a host it cannot reach, the network is blocked, not the data missing: say so, name the host, and give the user the command to run on an open network. Do not switch source or estimate values.
+The script needs `pypi.org` and `files.pythonhosted.org` on first run and `files.isric.org` for the data. If it reports a host it cannot reach, the network is blocked, not the data missing: say so, name the host, and follow "If the script cannot run" below. Do not switch source or estimate values.
 
 ## Properties and units
 
@@ -64,6 +64,10 @@ clay.mean(["lat", "lon"])
 - It has `clay`, `sand`, `silt`, `soc`, `nitrogen`, `phh2o`, `cec`, `bdod`, `cfvo` and water content at 10, 33 and 1500 kPa (`wv0010`, `wv0033`, `wv1500`, in vol %). There is no `ocd`, no `ocs` and no 100–200 cm layer. It holds means only.
 - It was reprojected from ISRIC's grid by nearest neighbour, so about a third of cells hold the value of an adjacent ISRIC cell. Area means are unaffected. For single points, use `fetch.py`.
 - The URL is pinned to one commit of a third-party copy. If it stops resolving, use the ISRIC files below. Do not switch to `main` unpinned.
+
+## If the script cannot run
+
+Use the script whenever it runs. Only if it cannot (no code execution, packages cannot install, a blocked host, memory or time limits) and the environment-data MCP server is connected, call its `soil` tool with the same points and dates, then `source_notes`, and say the values came through the server. It gives the 1 km means only: no 250 m, no prediction intervals. Otherwise never estimate values: give the user the exact command, and suggest connecting the server ([how](https://github.com/AgrDataSci/environment-data/tree/main/mcp#readme)), allowing the host, or running it on their own machine.
 
 ## If you need to read the files yourself
 

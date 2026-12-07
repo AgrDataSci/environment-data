@@ -73,7 +73,7 @@ def fetch(points: pd.DataFrame, props: list[str], depths: list[str], stat: str =
             cols = ex.map(lambda j: layer(*j, stat, res, lat, lon), jobs)
             out = {f"{p}_{d.replace('-', '_')}": c for (p, d), c in zip(jobs, cols)}
     except OSError as exc:  # a block, or a 404 if the store moved; check.py tells which
-        raise ConnectionError(f"could not read {', '.join(HOSTS)} ({exc}). If the network blocks it, run scripts/check.py; see 'Network' in the repository SKILL.md") from None
+        raise ConnectionError(f"could not read {', '.join(HOSTS)} ({exc}). If the network blocks it, run scripts/check.py, then see 'If the script cannot run' in this skill's SKILL.md") from None
     return pd.DataFrame({"id": points.id, **out})
 
 

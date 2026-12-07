@@ -150,7 +150,7 @@ def fetch(points: pd.DataFrame, start: str | None = None, end: str | None = None
         try:
             out = daily(open_chc(points, days), points, days)
         except NETWORK as exc:
-            raise ConnectionError(f"could not read {HOSTS[0]} or {FALLBACK[0]} ({exc}). If the network blocks them, run scripts/check.py; see 'Network' in the repository SKILL.md") from None
+            raise ConnectionError(f"could not read {HOSTS[0]} or {FALLBACK[0]} ({exc}). If the network blocks them, run scripts/check.py, then see 'If the script cannot run' in this skill's SKILL.md") from None
     return out if keep_day else out.drop(columns="day")
 
 
