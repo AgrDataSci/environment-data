@@ -6,6 +6,9 @@
 # Settings are the environment variables listed at the top of mcp/server.py. Give CDSAPI_KEY as a secret.
 FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim
 
+# rasterio, which the elevation and soil scripts read with, needs libexpat, and the slim image leaves it out
+RUN apt-get update && apt-get install -y --no-install-recommends libexpat1 && rm -rf /var/lib/apt/lists/*
+
 RUN useradd --create-home --uid 1000 user
 USER user
 ENV HOME=/home/user UV_CACHE_DIR=/home/user/.cache/uv UV_LINK_MODE=copy HOST=0.0.0.0 PORT=7860
