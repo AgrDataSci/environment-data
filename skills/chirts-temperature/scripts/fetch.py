@@ -23,7 +23,7 @@ import pandas as pd
 import xarray as xr
 from aiohttp_retry import ExponentialRetry, RetryClient
 
-STORE = "https://huggingface.co/datasets/aaguilar90/chirts-era5-daily/resolve/main/chirts-era5-daily.zarr"
+STORE = "https://huggingface.co/datasets/CGIAR-CDH/chirts-era5-daily/resolve/main/chirts-era5-daily.zarr"
 HOSTS = ["huggingface.co"]  # what a firewall must allow, plus the download host it redirects to (scripts/check.py names it)
 FALLBACK = ["data.chc.ucsb.edu"]  # or this, the producer's own server
 CHC = "https://data.chc.ucsb.edu/experimental/CHIRTS-ERA5/{v}/netcdf/daily/"
