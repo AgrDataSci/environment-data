@@ -51,15 +51,12 @@ One folder per skill under `skills/`. Each has a `SKILL.md` an agent reads and a
 
 Scripts need only [`uv`](https://docs.astral.sh/uv/getting-started/installation/) (or `pip install uv`), which fetches Python and the packages on first run.
 
-**Claude Code.** Symlink or copy the skill folders into `~/.claude/skills/` for every project, or into a project's `.claude/skills/` for that project alone.
+**As a plugin.** The repository is a plugin for Claude, ChatGPT and Codex: the skills plus the hosted MCP server, which agents use only when a script cannot run.
 
-```sh
-git clone https://github.com/AgrDataSci/environment-data.git
-mkdir -p ~/.claude/skills
-ln -s "$PWD"/environment-data/skills/* ~/.claude/skills/
-```
+- Claude Code: `/plugin marketplace add AgrDataSci/environment-data`, then `/plugin install environment-data@agrdatasci`.
+- ChatGPT and Codex: OpenAI reads `plugin.json` and `mcp.json`.
 
-**Codex and Gemini CLI.** Same, into `~/.agents/skills/` or `~/.gemini/skills/`.
+**Skills alone.** Link or copy the folders in `skills/` into `~/.claude/skills/`, `~/.agents/skills/` or `~/.gemini/skills/`, or zip one skill folder to upload it to a chat app. Add the MCP server as a connector separately, at the address in `mcp.json`.
 
 **Without an agent.** Run any script directly, e.g. `uv run skills/chirps-rainfall/scripts/fetch.py points.csv rain.parquet --start 2020-01-01`. When each point has its own date, such as a planting date, fetch a window per point: `--date-col planting_date --days 100`.
 
@@ -82,6 +79,7 @@ The scripts read remote stores and `uv` installs their packages on first run. Sa
 ```sh
 uv run tests/test_fetch.py   # offline, synthetic stores
 uv run tests/test_mcp.py     # offline, the MCP server on the same stores
+python3 tests/test_plugin.py  # the plugin manifests agree
 python3 tests/smoke.py       # two points from every live store
 Rscript tests/test_indices.R # climate-hazards against climatrends reference values
 ```

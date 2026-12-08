@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "environment-data": { "type": "http", "url": "https://environment-data-mcp-120094384910.us-west1.run.app/mcp" }
+  }
+}
