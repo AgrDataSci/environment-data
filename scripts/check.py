@@ -17,7 +17,7 @@ NEEDS = {
     "chirts-temperature": ["huggingface.co"],
     "agera5-climate": ["arco.datastores.ecmwf.int"],
     "elevation": ["copernicus-dem-90m.s3.amazonaws.com"],
-    "soilgrids-soil": ["files.isric.org"],
+    "soilgrids-soil": ["huggingface.co"],  # 1 km, the default; 250 m reads files.isric.org
     "climate-hazards": ["cloud.r-project.org"],  # only to install the R packages; computing needs no network
 }
 # a second source the fetch script switches to when the first is blocked; the skill works if either is reachable
@@ -27,7 +27,8 @@ FALLBACK = {
 }
 # one data chunk per store that redirects downloads to other hosts, such as Hugging Face; the check follows it to name them
 FOLLOW = {
-    "chirts-temperature": ["https://huggingface.co/datasets/aaguilar90/chirts-era5-daily/resolve/main/chirts-era5-daily.zarr/Tmax/c/0/0/0"],
+    "chirts-temperature": ["https://huggingface.co/datasets/CGIAR-CDH/chirts-era5-daily/resolve/main/chirts-era5-daily.zarr/Tmax/c/0/0/0"],
+    "soilgrids-soil": ["https://huggingface.co/datasets/CGIAR-CDH/soilgrids-v2-1km/resolve/4e1f8cf7094f35daf62d2b527a5eb4ad3bdf769b/soilgrids-v2-1km.zarr/clay/c/0/22/54"],
 }
 
 
@@ -83,7 +84,7 @@ if __name__ == "__main__":
         if any(results.values()) and (not backup or any(backup.values())):
             failed += [h for h, why in (results | backup).items() if why]
         elif any(results.values()):
-            print(f"{'':8}{need:20}will use the fallback, which is slower")
+            print(f"{'':8}{need:20}only the slow fallback, with --chc; the environment-data MCP server is faster if connected")
     if failed:
         print(f"\nThis network blocks {len(failed)} host(s). Allow them, or run the fetch on a machine with open internet:")
         sys.exit("\n".join(failed))

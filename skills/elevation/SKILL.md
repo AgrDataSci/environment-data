@@ -19,7 +19,11 @@ uv run scripts/fetch.py points.csv elevation.parquet
 
 Needs only `uv` ([install](https://docs.astral.sh/uv/getting-started/installation/)); it fetches Python and the packages on first run. Output is one row per point: `id`, `elevation_m`. The script prints IDs left NaN because coordinates are missing, a tile is absent, or the source cell is nodata. Network and other read errors fail the run. `(0, 0)` is a valid coordinate, not an automatic missing-value sentinel.
 
-The script needs `pypi.org` and `files.pythonhosted.org` on first run and `copernicus-dem-90m.s3.amazonaws.com` for the data. If it reports a host it cannot reach, the network is blocked, not the data missing: say so, name the host, and give the user the command to run on an open network. Do not switch source or estimate values.
+The script needs `pypi.org` and `files.pythonhosted.org` on first run and `copernicus-dem-90m.s3.amazonaws.com` for the data. If it reports a host it cannot reach, the network is blocked, not the data missing: say so, name the host, and follow "If the script cannot run" below. Do not switch source or estimate values.
+
+## If the script cannot run
+
+Use the script whenever it runs. Only if it cannot (no code execution, packages cannot install, a blocked host, memory or time limits) and the environment-data MCP server is connected, call its `elevation` tool with the same points and dates, then `source_notes`, and say the values came through the server. Otherwise never estimate values: give the user the exact command, and suggest connecting the server ([how](https://github.com/AgrDataSci/environment-data/tree/main/mcp#readme)), allowing the host, or running it on their own machine.
 
 ## If you need to read the tiles yourself
 

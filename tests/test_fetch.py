@@ -54,6 +54,29 @@ def store(lat: str, lon: str, variables: list[str], descending: bool) -> xr.Data
     return xr.Dataset({v: (("time", lat, lon), doy.copy()) for v in variables}, coords={"time": time, lat: lats, lon: lons})
 
 
+def soil_store() -> xr.Dataset:
+    """The 1 km soil store's layout on a 1 degree grid over Africa: each cell holds its latitude plus a tenth of the depth's midpoint."""
+    soil = MODS["soilgrids-soil"]
+    lat, lon, depth = np.arange(9.5, -10, -1.0), np.arange(-9.5, 45, 1.0), np.array(list(soil.STORE_DEPTHS.values()))
+    cell = np.broadcast_to(lat[None, :, None] + depth[:, None, None] / 10, (len(depth), len(lat), len(lon))).copy()
+    cell[:, lat == -3.5, :] = np.nan  # a masked row, as a town is
+    return xr.Dataset({p: (("depth", "lat", "lon"), cell) for p in soil.STORE_PROPS}, coords={"depth": depth, "lat": lat, "lon": lon})
+
+
+def test_soil_defaults_to_the_1km_store(monkeypatch):
+    soil = MODS["soilgrids-soil"]
+    monkeypatch.setattr(soil, "open_store", soil_store)
+    edge, off = {"id": "edge", "lat": 6.0, "lon": 2.0}, {"id": "off", "lat": 40.0, "lon": 2.0}
+    out = soil.fetch(pd.concat([POINTS, pd.DataFrame([edge, off])]), ["clay", "wv0033"], ["0-5cm", "30-60cm"]).set_index("id")
+    assert list(out.columns) == ["clay_0_5cm", "clay_30_60cm", "wv0033_0_5cm", "wv0033_30_60cm"]
+    assert out.loc["a"].tolist() == [5.75, 10.0, 5.75, 10.0] and out.loc["c", "clay_0_5cm"] == 5.75  # the cell centred on 5.5 N
+    assert out.loc["edge", "clay_0_5cm"] in (5.75, 6.75)  # on a cell edge: one of its two cells, not off the grid
+    assert out.loc[["b", "d", "off"]].isna().all().all()  # masked, no coordinates, off the grid
+    for args in ({"props": ["ocs"]}, {"depths": ["100-200cm"]}, {"stat": "Q0.05"}):  # only at 250 m
+        with pytest.raises(ValueError, match="250 m has"):
+            soil.fetch(POINTS, **{"props": ["clay"], "depths": ["0-5cm"], **args})
+
+
 @pytest.fixture(params=WEATHER)
 def weather(request, monkeypatch):
     mod, (lat, lon, variables, descending, column, scale) = MODS[request.param], STORES[request.param]
@@ -63,7 +86,7 @@ def weather(request, monkeypatch):
 
 def test_shared_helpers_are_identical():
     """Each skill is self-contained, so the helpers are copied. This catches a copy that drifts."""
-    shared = {"validate_points": SKILLS, "select_daily": WEATHER, "periods": WEATHER, "cli_points": WEATHER, "chc_client": ["chirps-rainfall", "chirts-temperature"]}
+    shared = {"validate_points": SKILLS, "select_daily": WEATHER, "periods": WEATHER, "cli_points": WEATHER, "chc_client": ["chirps-rainfall", "chirts-temperature"], "chc_offer": ["chirps-rainfall", "chirts-temperature"]}
     for name, skills in shared.items():
         assert len({inspect.getsource(getattr(MODS[s], name)) for s in skills}) == 1, name
 
@@ -110,12 +133,22 @@ def test_a_failed_read_points_to_check(weather, monkeypatch):
 
 
 @pytest.mark.parametrize("skill", ["chirps-rainfall", "chirts-temperature"])
-def test_a_blocked_store_falls_back_to_chc(skill, monkeypatch):
+def test_a_blocked_store_reads_chc_only_when_asked(skill, monkeypatch):
     mod, (lat, lon, variables, descending, column, scale) = MODS[skill], STORES[skill]
     monkeypatch.setattr(mod, "open_store", lambda: (_ for _ in ()).throw(OSError("blocked")))
     monkeypatch.setattr(mod, "open_chc", lambda *_: store(lat, lon, variables, False))  # CHC files run south to north
-    out = mod.fetch(POINTS, "2023-03-01", "2023-03-05")
+    with pytest.raises(ConnectionError, match="--chc") as stopped:  # slow, so not without asking
+        mod.fetch(POINTS, "2023-03-01", "2023-03-05")
+    assert "MCP server" in str(stopped.value) and "point-years" in str(stopped.value)
+    out = mod.fetch(POINTS, "2023-03-01", "2023-03-05", chc=True)
     assert out[out.id == "a"][column].iloc[0] == pytest.approx(6.0 * scale, rel=1e-5)
+
+
+def test_the_chc_estimate_counts_point_years():
+    mod = MODS["chirts-temperature"]
+    points = pd.DataFrame({"id": ["a", "b", "c"], "lat": [1.0, 2.0, None], "lon": [1.0, 2.0, 3.0], "date": ["2020-11-01", "2021-03-01", "2021-03-01"]})
+    assert "(3 point-years" in mod.chc_offer(points, 100)  # a crosses into 2021; c has no coordinates
+    assert "about 2 hours" in mod.chc_offer(pd.concat([points] * 60, ignore_index=True), 100)  # 180 point-years at 45 s
 
 
 def test_window_outside_the_store_fails(weather):

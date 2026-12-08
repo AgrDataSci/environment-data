@@ -15,14 +15,13 @@ import argparse
 import os
 from pathlib import Path
 
-import dask
 import numpy as np
 import pandas as pd
 import xarray as xr
 
 STORE = "https://arco.datastores.ecmwf.int/cadl-arco-geo-001/arco/sis_agrometeorological_indicators/all/geoChunked.zarr"
 HOSTS = ["arco.datastores.ecmwf.int"]  # what a firewall must allow
-THREADS = 32  # reads wait on the network, not the CPU
+THREADS = int(os.environ.get("FETCH_THREADS", 32))  # reads wait on the network, not the CPU; fewer use less memory
 # friendly name -> (store variable, scale, offset) so that value = store * scale + offset
 VARS = {
     "srad": ("Solar_Radiation_Flux", 1e-6, 0),  # J m-2 d-1 -> MJ m-2 d-1
@@ -105,8 +104,9 @@ def select_daily(ds, points, days, lat, lon):
         idx[name] = xr.DataArray(near, dims="pt", coords={"pt": points.id.values})
     one = (day0 == day0[0]).all()  # one period for all: a plain slice is far cheaper than a per-point time index
     idx["time"] = slice(ti[0, 0], ti[0, -1] + 1) if one else xr.DataArray(ti, dims=("pt", "day"))
-    with dask.config.set(num_workers=THREADS):
-        sub = ds.isel(idx).compute()
+    # num_workers given to this read alone: dask.config.set is shared by every thread, so a server running several reads
+    # at once would mix up their thread counts
+    sub = ds.isel(idx).compute(num_workers=THREADS)
     if one:
         sub = sub.assign_coords(day=("time", np.arange(days + 1))).swap_dims(time="day").transpose("pt", "day")
     keep = (idx[lat] >= 0) & (idx[lon] >= 0)
@@ -145,7 +145,7 @@ def fetch(points: pd.DataFrame, start: str | None = None, end: str | None = None
     try:
         out = daily(open_store(), points, days, names)
     except OSError as exc:  # a block, or a 404 if the store moved; check.py tells which
-        raise ConnectionError(f"could not read {', '.join(HOSTS)} ({exc}). If the network blocks it, run scripts/check.py; see 'Network' in the repository SKILL.md") from None
+        raise ConnectionError(f"could not read {', '.join(HOSTS)} ({exc}). If the network blocks it, run scripts/check.py, then see 'If the script cannot run' in this skill's SKILL.md") from None
     return out if keep_day else out.drop(columns="day")
 
 
