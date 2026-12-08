@@ -98,4 +98,13 @@ invisible(run(short, out, c("--index", "rainfall", "--from", "0", "--to", "29"))
 got = read.csv(out, colClasses = c(id = "character"))
 expect(identical(got$complete, got$id != "tropical") && is.na(got$MLDS[got$id == "tropical"]), "a window short of the period asked for is not computed")
 
+# an id with leading zeros keeps them through a CSV input
+x = read.csv(series, colClasses = c(id = "character"))
+x$id[x$id == "tropical"] = "007"
+zeros = tempfile(fileext = ".csv")
+write.csv(x, zeros, row.names = FALSE)
+out = tempfile(fileext = ".csv")
+invisible(run(zeros, out, c("--index", "gdd")))
+expect("007" %in% read.csv(out, colClasses = c(id = "character"))$id, "an id keeps its leading zeros")
+
 if (failed > 0) quit(status = 1)

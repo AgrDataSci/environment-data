@@ -57,7 +57,7 @@ num = function(x, default = NULL) if (is.null(x)) default else as.numeric(strspl
 
 read_table = function(path) {
   if (grepl("\\.csv$", path, ignore.case = TRUE)) {
-    x = utils::read.csv(path, stringsAsFactors = FALSE)
+    x = utils::read.csv(path, stringsAsFactors = FALSE, colClasses = c(id = "character"))
   } else {
     x = as.data.frame(nanoparquet::read_parquet(path))
   }
@@ -66,7 +66,7 @@ read_table = function(path) {
   base = sub("[._][xy]$", "", names(x))
   renamed = base != names(x) & !duplicated(base) & !base %in% names(x)
   names(x)[renamed] = base[renamed]
-  x$id = as.character(x$id)  # keep identifiers as text, leading zeros included
+  x$id = as.character(x$id)  # keep identifiers as text, leading zeros included (colClasses above, for CSV)
   x$date = as.Date(x$date)
   x
 }
