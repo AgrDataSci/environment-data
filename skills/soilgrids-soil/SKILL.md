@@ -19,7 +19,7 @@ uv run scripts/fetch.py points.csv soil-250m.parquet --res 250
 uv run scripts/fetch.py points.csv soil-q05.parquet --res 250 --props clay,soc,phh2o --stat Q0.05
 ```
 
-Needs only `uv` ([install](https://docs.astral.sh/uv/getting-started/installation/)); it fetches Python and the packages on first run. Output is one row per point and one column per property and depth, e.g. `id`, `clay_0_5cm`, `soc_15_30cm`. The default is 9 properties at the three topsoil depths (0–30 cm). The script prints any point with no data.
+Needs only `uv` ([install](https://docs.astral.sh/uv/getting-started/installation/), or `pip install uv`); it fetches Python and the packages on first run. Output is one row per point and one column per property and depth, e.g. `id`, `clay_0_5cm`, `soc_15_30cm`. The default is 9 properties at the three topsoil depths (0–30 cm). The script prints any point with no data.
 
 1 km suits most points, and especially those whose location is uncertain by more than a few hundred metres, such as tricot sites, which are displaced up to 1.5 km for privacy. Use `--res 250` for prediction intervals (`--stat`), `ocd`, `ocs` or the 100–200 cm layer, or when locations are exact; expect 20 to 30 s for 1,000 points and 27 layers, as each layer costs a 6 MB index download plus one small read per strip the points touch.
 

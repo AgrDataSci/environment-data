@@ -49,7 +49,7 @@ One folder per skill under `skills/`. Each has a `SKILL.md` an agent reads and a
 
 ## Install
 
-Scripts need only [`uv`](https://docs.astral.sh/uv/getting-started/installation/), which fetches Python and the packages on first run.
+Scripts need only [`uv`](https://docs.astral.sh/uv/getting-started/installation/) (or `pip install uv`), which fetches Python and the packages on first run.
 
 **Claude Code.** Symlink or copy the skill folders into `~/.claude/skills/` for every project, or into a project's `.claude/skills/` for that project alone.
 

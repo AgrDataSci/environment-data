@@ -71,7 +71,7 @@ When a host is blocked, run `scripts/check.py` once, report what it prints, then
 ## Rules
 
 1. Open the one skill the question needs. Each is self-contained. Pass the same points and dates between skills.
-2. To run a fetch script, use `uv run` (`climate-hazards` uses `Rscript`; see its skill). It needs only `uv`, which fetches Python and the packages on first run. If `uv` is missing, give the user the one-line install from https://docs.astral.sh/uv/getting-started/installation/ and ask before installing.
+2. To run a fetch script, use `uv run` (`climate-hazards` uses `Rscript`; see its skill). It needs only `uv`, which fetches Python and the packages on first run. If `uv` is missing, ask before installing it: `pip install uv` where Python and pip are available, otherwise, or if pip refuses because the Python is externally managed, the one-line install from https://docs.astral.sh/uv/getting-started/installation/.
 3. Return the output path, source/store, grid, units, actual dates (or soil depths/statistic), retrieval date and relevant caveats. Values are gridded estimates for a cell, not station readings for a point.
 4. Report points and variables with missing values, including partial date gaps. Missing coordinates, coverage limits and source masks are different from network or authentication failures; do not label every failure as water or fill gaps silently. For a network failure follow "Network"; for any other reason the script cannot run, "Script first, server second".
 5. Return daily data when a calling skill asked for it. Start hazard analysis only when the user asked for it.
