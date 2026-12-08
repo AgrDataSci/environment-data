@@ -9,7 +9,7 @@
 
 Every tool runs a skill's script, as a user would, and returns text: where the values come from, then CSV. The scripts'
 command lines are all the server relies on, and each read is its own process, so one that runs out of memory ends alone. A table too large for
-a chat message is saved as a Parquet file for an hour, and the answer gives a summary and where to get the file.
+a chat message is saved as a Parquet file for 30 minutes, and the answer gives a summary and where to get the file.
 Settings are environment variables, so the same file runs on a laptop, a container or a hosted space:
 
   HOST, PORT        where --http listens (127.0.0.1, 8000)
@@ -51,7 +51,7 @@ HOST, PORT, PATH = os.environ.get("HOST", "127.0.0.1"), int(os.environ.get("PORT
 # Where users reach the server, for links to saved files. A Hugging Face space says its own; without one, a file is given as a path.
 PUBLIC_URL = (os.environ.get("PUBLIC_URL") or ("https://" + os.environ["SPACE_HOST"] if "SPACE_HOST" in os.environ else "")).rstrip("/")
 FILES = Path(tempfile.gettempdir()) / "environment-data-files"  # tables too large for a message
-KEEP_SECONDS, KEEP_BYTES = 3600, 500_000_000  # a file is deleted after an hour, and the oldest go first when the folder is full
+KEEP_SECONDS, KEEP_BYTES = 1800, 500_000_000  # a file is deleted after 30 minutes, and the oldest go first when the folder is full
 
 # what each skill returns; the units and grids are those of its SKILL.md
 SOURCES = {
@@ -73,7 +73,7 @@ INSTRUCTIONS = f"""Daily weather, elevation and soil for points such as farms an
 - Points are WGS84 decimal degrees with a unique id each. Never shift or guess coordinates to obtain values.
 - {GRIDDED} Report the source, grid, units, dates and retrieval date each result states, and the points and days without values. Never estimate or fill in a value.
 - Before reporting values, call source_notes for the source: it gives the caveats and what to cite. Never invent a DOI, licence or date.
-- A result holds at most {MAX_VALUES:,} values, rows times columns. A larger table is saved as a Parquet file kept for an hour: the result gives its address and shows a summary or the first rows. Give the user that address. Do not ask again in smaller pieces to read the whole table.
+- A result holds at most {MAX_VALUES:,} values, rows times columns. A larger table is saved as a Parquet file kept for {KEEP_SECONDS // 60} minutes: the result gives its address and shows a summary or the first rows. Give the user that address. Do not ask again in smaller pieces to read the whole table.
 - Write maniva and tricot in lowercase, always. tricot stands for triadic comparison of technology options."""
 
 # Stateless and JSON: each call is one request and one answer, so the server runs behind any proxy. Saved files are on
@@ -183,7 +183,7 @@ def answer(lines: list[str], table: pd.DataFrame, shorter: tuple[tuple[str, pd.D
         where = save(table)
         what, shown = next(((w, t) for w, t in shorter if t.size <= MAX_VALUES), ("its first rows", table.head(max(1, MAX_VALUES // len(table.columns)))))
         lines += [f"full table: {where}",
-                  f"The full table has {len(table):,} rows, too many for a message, so it is a Parquet file, kept for an hour. Give the user where it is.",
+                  f"The full table has {len(table):,} rows, too many for a message, so it is a Parquet file, kept for {KEEP_SECONDS // 60} minutes. Give the user where it is.",
                   f"shown here: {what}"]
         table = shown
     return "\n".join([*lines, f"rows: {len(table)}", "", exact(table).to_csv(index=False)])
@@ -359,7 +359,7 @@ async def saved_file(request):
     stem, _, kind = request.path_params["name"].rpartition(".")
     path = FILES / f"{stem}.parquet"
     if not re.fullmatch(r"[\w-]+", stem) or kind not in ("parquet", "csv") or not path.exists() or time.time() - path.stat().st_mtime > KEEP_SECONDS:
-        return PlainTextResponse("No such file, or it is more than an hour old. Ask for the table again.\n", status_code=404)
+        return PlainTextResponse(f"No such file, or it is more than {KEEP_SECONDS // 60} minutes old. Ask for the table again.\n", status_code=404)
     if kind == "parquet":
         return FileResponse(path, filename="environment-data.parquet")
     text = await anyio.to_thread.run_sync(lambda: pd.read_parquet(path).to_csv(index=False))

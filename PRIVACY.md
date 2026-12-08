@@ -7,7 +7,7 @@ This covers the hosted environment-data MCP server that AI assistants connect to
 **What it keeps.**
 
 - Nothing from a normal request. It reads the data for your points, answers, and forgets them.
-- A table too large for a chat message is saved for up to one hour so you can download it, then deleted. It holds the ids, dates and values, not the coordinates. Anyone with its link can read it in that hour; the link is random and cannot be guessed.
+- A table too large for a chat message is saved for up to 30 minutes so you can download it, then deleted. It holds the ids, dates and values, not the coordinates. Anyone with its link can read it in that time; the link is random and cannot be guessed.
 - When a request fails, the error message, which can name point ids, is kept in the server's logs for up to 30 days to fix problems.
 - We do not keep your IP address. Google's network sees it to deliver the request, as for any website.
 

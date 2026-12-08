@@ -40,9 +40,9 @@ A result is a chat message, so it holds at most 3,000 values, rows times columns
 - **On your machine** the answer gives the file's path, in the temporary folder.
 - **Hosted** it gives a link, `https://<server>/files/<name>.parquet`. The same link ending in `.csv` gives CSV.
 
-A file is deleted after an hour, and the oldest go first once the folder holds 500 MB. One call reads at most 200 points and 1,500,000 point-days (points times days), so a file is at most about 25 MB as Parquet. A read that large takes a few minutes, and some assistants stop waiting before then: ask for it in two or three calls if one times out.
+A file is deleted after 30 minutes, and the oldest go first once the folder holds 500 MB. One call reads at most 200 points and 1,500,000 point-days (points times days), so a file is at most about 25 MB as Parquet. A read that large takes a few minutes, and some assistants stop waiting before then: ask for it in two or three calls if one times out.
 
-The file holds the ids, dates and values, not the coordinates, and anyone with the link can read it for that hour. The name is random, so a link cannot be guessed. What the hosted server keeps is in [PRIVACY.md](../PRIVACY.md).
+The file holds the ids, dates and values, not the coordinates, and anyone with the link can read it for those 30 minutes. The name is random, so a link cannot be guessed. What the hosted server keeps is in [PRIVACY.md](../PRIVACY.md).
 
 ## Settings
 
