@@ -26,6 +26,8 @@ if (packageVersion("climatrends") < "1.3.0") {
 }
 
 INDICES = c("rainfall", "temperature", "gdd", "crop_sensitive", "eto", "late_frost")
+OPTIONS = c("index", "from", "to", "start", "end", "tbase", "equation", "tbase-max", "degree-days", "kc", "tfrost",
+            "hts-mean", "hts-max", "hse", "cdi-mean", "cdi-max", "lethal")
 NAMES = list(rain = c("precip_mm", "precip"), tmax = c("tmax_c", "tmax"),
              tmin = c("tmin_c", "tmin"), lat = c("cell_lat", "lat"))
 
@@ -44,6 +46,8 @@ parse_args = function(a) {
   if (length(rest) %% 2 != 0) stop("each option needs a value", call. = FALSE)
   for (i in seq(1, length(rest), by = 2)) {
     key = sub("^--", "", rest[i])
+    # a mistyped option would otherwise be stored, never read, and its default used without a word
+    if (!key %in% OPTIONS) stop("unknown option ", rest[i], "; options are ", paste0("--", OPTIONS, collapse = ", "), call. = FALSE)
     opt[[gsub("-", "_", key)]] = rest[i + 1]
   }
   opt

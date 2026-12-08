@@ -73,4 +73,8 @@ invisible(run(polar, out, c("--index", "eto")))
 got = read.csv(out, colClasses = c(id = "character"))
 expect(!anyNA(got$ETo) && isTRUE(all.equal(got$ETo[1], got$ETo[2])), "ETo beyond 60 degrees uses the 60 degree row")
 
+# a mistyped option stops the run instead of falling back to its default
+msg = tryCatch(run(series, tempfile(fileext = ".csv"), c("--index", "gdd", "--tbas", "8")), error = conditionMessage)
+expect(grepl("unknown option --tbas", msg), "a mistyped option is refused")
+
 if (failed > 0) quit(status = 1)
