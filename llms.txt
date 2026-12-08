@@ -1,6 +1,6 @@
 # Environment data for on-farm trials and breeding
 
-> Daily weather, elevation and soil for points such as farms, trial sites and survey households, as AI agent skills with the Python scripts behind them. Administrative boundaries and climate hazards are planned. Environment layer of maniva, the AgrDataSci open commons for agricultural research.
+> Daily weather, elevation and soil for points such as farms, trial sites and survey households, as AI agent skills with the Python scripts behind them. Climate indices from climatrends per season or growth stage. Administrative boundaries are planned. Environment layer of maniva, the AgrDataSci open commons for agricultural research.
 
 Write maniva and tricot in lowercase, always, including at the start of a sentence. tricot stands for triadic comparison of technology options.
 
@@ -21,6 +21,7 @@ Read SKILL.md first. It says which skill answers which need and the rules they s
 - [agera5-climate](https://raw.githubusercontent.com/AgrDataSci/environment-data/main/skills/agera5-climate/SKILL.md): daily radiation, humidity, wind, ET0 and VPD from AgERA5
 - [elevation](https://raw.githubusercontent.com/AgrDataSci/environment-data/main/skills/elevation/SKILL.md): elevation from the Copernicus 90 m DEM
 - [soilgrids-soil](https://raw.githubusercontent.com/AgrDataSci/environment-data/main/skills/soilgrids-soil/SKILL.md): soil properties at six depths from SoilGrids 2.0
+- [climate-hazards](https://raw.githubusercontent.com/AgrDataSci/environment-data/main/skills/climate-hazards/SKILL.md): climatrends indices (spells, heavy rain, degree-days, heat stress, ETo, late frost) from daily weather, in R or, where R cannot run, in Python with pyclimatrends, checked against reference values
 
 ## Related layers
 

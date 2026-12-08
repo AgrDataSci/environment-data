@@ -10,7 +10,7 @@
 
 > Brayden Youngberg, Kauê de Sousa
 
-Daily weather, elevation and soil properties for points such as farms, trial sites and survey households, as agent skills and the code behind them. District lookups and climate hazards are planned. Built for breeders and the Climate Action team who need to know what a site or season is like, with tricot trials or on their own.
+Daily weather, elevation and soil properties for points such as farms, trial sites and survey households, as agent skills and the code behind them. Climate indices from climatrends turn the daily weather into dry spells, heat stress, degree-days and more, per season or growth stage. District lookups and future climate are planned. Built for breeders and the Climate Action team who need to know what a site or season is like, with tricot trials or on their own.
 
 This is the environment layer of [maniva](https://github.com/AgrDataSci/maniva), the AgrDataSci open commons for agricultural research. It is built from [template-repo-data-analysis](https://github.com/AgrDataSci/template-repo-data-analysis) and works on its own.
 
@@ -32,7 +32,7 @@ Each source keeps its own licence and terms of use.
 
 ## Skills
 
-One folder per skill under `skills/`. Each has a `SKILL.md` an agent reads and a `scripts/fetch.py` it runs. Every script takes points as a CSV with `id`, `lat`, `lon` and writes parquet (or CSV if the output name ends in `.csv`), one row per point and day for weather and one row per point for elevation and soil, so weather outputs join on `id` and `date`, and elevation/soil outputs join on `id`. An agent builds that CSV from whatever form the user's points come in. Each script's `fetch()` function also works inside a Python pipeline, and each `SKILL.md` documents the source well enough to write your own reader, e.g. in R.
+One folder per skill under `skills/`. Each has a `SKILL.md` an agent reads and a `scripts/fetch.py` it runs, except `climate-hazards`, whose `scripts/indices.R` runs climatrends on the daily outputs. Every fetch script takes points as a CSV with `id`, `lat`, `lon` and writes parquet (or CSV if the output name ends in `.csv`), one row per point and day for weather and one row per point for elevation and soil, so weather outputs join on `id` and `date`, and elevation/soil outputs join on `id`. An agent builds that CSV from whatever form the user's points come in. Each script's `fetch()` function also works inside a Python pipeline, and each `SKILL.md` documents the source well enough to write your own reader, e.g. in R.
 
 | Skill | What it does | Status |
 |---|---|---|
@@ -42,7 +42,7 @@ One folder per skill under `skills/`. Each has a `SKILL.md` an agent reads and a
 | `elevation` | Elevation for points from the Copernicus 90 m DEM | ready |
 | `soilgrids-soil` | Soil properties at standard depths for points from SoilGrids 2.0 | ready |
 | `admin-boundaries` | District and province for points, or points in a named area, from GAUL 2025 | planned |
-| `climate-hazards` | Dry spells, hot days, heavy rain and other hazards from any daily series, per growth stage or season | planned |
+| `climate-hazards` | Dry spells, hot days, heavy rain, degree-days, heat stress and other climatrends indices from any daily series, per growth stage or season | ready |
 | `future-climate` | How those hazards shift under CMIP6 scenarios, from CCKP | planned |
 
 ---
@@ -63,6 +63,8 @@ ln -s "$PWD"/environment-data/skills/* ~/.claude/skills/
 
 **Without an agent.** Run any script directly, e.g. `uv run skills/chirps-rainfall/scripts/fetch.py points.csv rain.parquet --start 2020-01-01`. When each point has its own date, such as a planting date, fetch a window per point: `--date-col planting_date --days 100`.
 
+**climate-hazards.** Needs R with [climatrends](https://github.com/AgrDataSci/climatrends) 1.3.0 or newer and nanoparquet. Run `Rscript skills/climate-hazards/scripts/indices.R weather.parquet indices.csv --index rainfall,temperature` on the fetched weather. Where R cannot run, use [pyclimatrends](https://github.com/AgrDataSci/pyclimatrends), the Python port of climatrends, which reads these outputs with `from_environment_data()`. The `references/` folder defines every index and holds the reference values a Python run must match before it reports.
+
 **R users.** Run the scripts as above, then read the parquet outputs in R with `nanoparquet::read_parquet()`, a small package with no dependencies, or `arrow::read_parquet()` if you already use arrow.
 
 ---
@@ -81,6 +83,7 @@ The scripts read remote stores and `uv` installs their packages on first run. Sa
 uv run tests/test_fetch.py   # offline, synthetic stores
 uv run tests/test_mcp.py     # offline, the MCP server on the same stores
 python3 tests/smoke.py       # two points from every live store
+Rscript tests/test_indices.R # climate-hazards against climatrends reference values
 ```
 
 The offline tests run on every pull request. The live test runs on pull requests that change `skills/` or `tests/`, and every Monday to catch a store that moved.

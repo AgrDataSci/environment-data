@@ -1,11 +1,11 @@
 ---
 name: environment-data
-description: Select environment-data skills for daily weather, surface elevation or soil properties at farms, trial sites or other coordinates. Use to choose sources or combine point-based outputs.
+description: Select environment-data skills for daily weather, surface elevation or soil properties at farms, trial sites or other coordinates, and for climate indices computed from that weather. Use to choose sources or combine point-based outputs.
 ---
 
 # Environment data for points
 
-Daily weather, surface elevation and soil properties for sets of points, as one skill per source. Every skill takes points as `id`, `lat`, `lon` and returns a table with one row per point and day (one row per point for elevation and soil), so weather outputs join on `id` and `date`, and static outputs join on `id`. Boundaries, hazards and future climate are planned; do not try to invoke them as bundled skills.
+Daily weather, surface elevation and soil properties for sets of points, as one skill per source, and climate indices computed from the daily weather. Every fetch skill takes points as `id`, `lat`, `lon` and returns a table with one row per point and day (one row per point for elevation and soil), so weather outputs join on `id` and `date`, and static outputs join on `id`. Boundaries and future climate are planned; do not try to invoke them as bundled skills.
 
 ## Names
 
@@ -21,7 +21,7 @@ Write maniva and tricot in lowercase, always. That holds in headings, table cell
 | Elevation | [elevation](skills/elevation/SKILL.md) | Copernicus 90 m DEM | ready |
 | Soil texture, carbon, nitrogen, pH, CEC, bulk density | [soilgrids-soil](skills/soilgrids-soil/SKILL.md) | SoilGrids 2.0, 1 km mean or 250 m with intervals, standard depths | ready |
 | District and province | `admin-boundaries` | GAUL 2025 | planned |
-| Dry spells, hot days, heavy rain, GDD per season or stage | `climate-hazards` | any daily series | planned |
+| Dry spells, hot days, heavy rain, GDD, heat stress per season or stage | [climate-hazards](skills/climate-hazards/SKILL.md) | climatrends indices on any daily series | ready |
 | How those hazards shift to 2099 | `future-climate` | World Bank CCKP, CMIP6 | planned |
 
 ## Script first, server second
@@ -62,6 +62,7 @@ The scripts read remote stores, and `uv` installs their packages on first run, s
 | `agera5-climate` | `arco.datastores.ecmwf.int` |
 | `elevation` | `copernicus-dem-90m.s3.amazonaws.com` |
 | `soilgrids-soil` | `huggingface.co` and the download host it redirects to, which `scripts/check.py` names; `files.isric.org` at 250 m |
+| `climate-hazards` | none to compute; `cloud.r-project.org` only to install climatrends and nanoparquet, or `github.com` while CRAN lacks climatrends 1.3.0 |
 
 When their store is blocked, the CHIRPS and CHIRTS scripts stop and estimate how long `data.chc.ucsb.edu` (same data, 20 to 60 s per point-year) would take. Prefer the MCP server; without it, rerun with `--chc`, asking the user first if the estimate is over 10 minutes. `python3 scripts/check.py [skill ...]` tests them with the standard library only, so it runs where nothing can be installed. When a script cannot read its store, its error names the host and points here.
 
@@ -70,7 +71,7 @@ When a host is blocked, run `scripts/check.py` once, report what it prints, then
 ## Rules
 
 1. Open the one skill the question needs. Each is self-contained. Pass the same points and dates between skills.
-2. To run a script, use `uv run`. It needs only `uv`, which fetches Python and the packages on first run. If `uv` is missing, give the user the one-line install from https://docs.astral.sh/uv/getting-started/installation/ and ask before installing.
+2. To run a fetch script, use `uv run` (`climate-hazards` uses `Rscript`; see its skill). It needs only `uv`, which fetches Python and the packages on first run. If `uv` is missing, give the user the one-line install from https://docs.astral.sh/uv/getting-started/installation/ and ask before installing.
 3. Return the output path, source/store, grid, units, actual dates (or soil depths/statistic), retrieval date and relevant caveats. Values are gridded estimates for a cell, not station readings for a point.
 4. Report points and variables with missing values, including partial date gaps. Missing coordinates, coverage limits and source masks are different from network or authentication failures; do not label every failure as water or fill gaps silently. For a network failure follow "Network"; for any other reason the script cannot run, "Script first, server second".
 5. Return daily data when a calling skill asked for it. Start hazard analysis only when the user asked for it.
@@ -82,4 +83,4 @@ Draw every map in the Equal Earth projection (EPSG:8857), the equal-area world m
 
 ## R users
 
-The skills are Python. Run the script, then read the parquet output in R with `nanoparquet::read_parquet()` (small, no dependencies) or `arrow::read_parquet()`.
+The fetch skills are Python. Run the script, then read the parquet output in R with `nanoparquet::read_parquet()` (small, no dependencies) or `arrow::read_parquet()`. `climate-hazards` is R, using climatrends; where R is not available it runs the same indices with pyclimatrends, the Python port of climatrends, checked against reference values.
