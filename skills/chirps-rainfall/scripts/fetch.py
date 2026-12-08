@@ -6,35 +6,43 @@
 
     uv run fetch.py points.csv out.parquet --start 2020-01-01 [--end 2025-12-31]
     uv run fetch.py points.csv out.parquet --date-col planting_date --days 100
+    uv run fetch.py points.csv out.parquet --start 2020-01-01 --chc
 
 points.csv needs columns id, lat, lon. Writes CSV if out ends in .csv, else parquet. end defaults to the latest day in the store.
 With --date-col each point gets its own window, from its date (day 0) to --days later.
-If the S3 store is unreachable, it reads the same data from the CHC server's yearly NetCDF files instead."""
+If the S3 store is unreachable it stops, saying how long the CHC server's yearly NetCDF files would take. --chc lets it
+read them instead."""
 
 import argparse
+import os
 import sys
+import warnings
 
-import dask
-import numpy as np
 import aiohttp
-from aiohttp_retry import ExponentialRetry, RetryClient
 import fsspec
 import icechunk
+import numpy as np
 import pandas as pd
 import xarray as xr
+from aiohttp_retry import ExponentialRetry, RetryClient
 
 STORE = ("dynamical-ucsb-chc-chirps", "ucsb-chc-chirps-analysis-final/v0.1.0.icechunk")
 HOSTS = ["dynamical-ucsb-chc-chirps.s3.us-west-2.amazonaws.com"]  # what a firewall must allow
 FALLBACK = ["data.chc.ucsb.edu"]  # or this, the producer's own server
 CHC = "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/daily/final/rnl/netcdf/byYear/"
 NETWORK = (OSError, aiohttp.ClientError, icechunk.StorageError)
-THREADS = 32  # reads wait on the network, not the CPU
+THREADS = int(os.environ.get("FETCH_THREADS", 32))  # reads wait on the network, not the CPU; fewer use less memory
+CHC_SECONDS = 20  # per point-year from the CHC server, which allows a few requests a second
 
 
 def open_store() -> xr.Dataset:
     storage = icechunk.s3_storage(bucket=STORE[0], prefix=STORE[1], region="us-west-2", anonymous=True)
     session = icechunk.Repository.open(storage).readonly_session("main")
-    return xr.open_zarr(session.store, consolidated=False, chunks={})
+    # Dask pieces the size of the store's chunks. chunks={} would take its shards instead, 3 GB each once unpacked, and
+    # load a whole one for every year a point needs: slow, and more memory than a small machine has.
+    with warnings.catch_warnings():
+        warnings.filterwarnings("ignore", "The specified chunks separate the stored chunks")  # it takes a shard for a chunk
+        return xr.open_zarr(session.store, consolidated=False, chunks={"time": 365, "latitude": 60, "longitude": 60})
 
 
 async def chc_client(**_):
@@ -56,6 +64,20 @@ def open_chc(points: pd.DataFrame, days: int | None) -> xr.Dataset:
         raise ValueError(f"no CHIRPS files on {FALLBACK[0]} for {day0.min().year} to {last}")
     ds = xr.concat([xr.open_dataset(fs.open(u, block_size=2**20), engine="h5netcdf", chunks={}) for u in urls], "time")
     return (ds.precip / 86400).to_dataset(name="precipitation_surface")  # mm/day -> kg m-2 s-1, as on S3
+
+
+def chc_offer(points: pd.DataFrame, days: int | None) -> str:
+    """What reading the CHC server instead would cost, and the choices, for the message of a blocked store."""
+    located = points[points.lat.notna() & points.lon.notna()]
+    day0 = pd.to_datetime(located.date)
+    last = day0 + pd.to_timedelta(days, "D") if days is not None else pd.Series(pd.Timestamp.now(), index=day0.index)
+    point_years = int((last.dt.year - day0.dt.year + 1).sum())
+    minutes = point_years * CHC_SECONDS / 60
+    when = "under a minute" if minutes < 1 else f"about {minutes:.0f} minutes" if minutes < 90 else f"about {minutes / 60:.0f} hours"
+    return (f"The same data is on {FALLBACK[0]}, the producer's own server, but it is slow: {when} for this request "
+            f"({point_years} point-years; points close together cost less). If the environment-data MCP server is connected, use it instead. "
+            f"If not, run again with --chc (chc=True in fetch) to read {FALLBACK[0]}; over 10 minutes, ask the user first. "
+            "See 'If the script cannot run' in this skill's SKILL.md.")
 
 
 def validate_points(points: pd.DataFrame) -> pd.DataFrame:
@@ -106,8 +128,9 @@ def select_daily(ds, points, days, lat, lon):
         idx[name] = xr.DataArray(near, dims="pt", coords={"pt": points.id.values})
     one = (day0 == day0[0]).all()  # one period for all: a plain slice is far cheaper than a per-point time index
     idx["time"] = slice(ti[0, 0], ti[0, -1] + 1) if one else xr.DataArray(ti, dims=("pt", "day"))
-    with dask.config.set(num_workers=THREADS):
-        sub = ds.isel(idx).compute()
+    # num_workers given to this read alone: dask.config.set is shared by every thread, so a server running several reads
+    # at once would mix up their thread counts
+    sub = ds.isel(idx).compute(num_workers=THREADS)
     if one:
         sub = sub.assign_coords(day=("time", np.arange(days + 1))).swap_dims(time="day").transpose("pt", "day")
     keep = (idx[lat] >= 0) & (idx[lon] >= 0)
@@ -134,18 +157,22 @@ def daily(ds: xr.Dataset, points: pd.DataFrame, days: int | None) -> pd.DataFram
     return df[["id", "date", "day", "precip_mm", "cell_lat", "cell_lon"]].astype({"precip_mm": "float32"})
 
 
-def fetch(points: pd.DataFrame, start: str | None = None, end: str | None = None, days: int | None = None) -> pd.DataFrame:
-    """One period for all points (start, end), or with days a window per point from its `date` column."""
+def fetch(points: pd.DataFrame, start: str | None = None, end: str | None = None, days: int | None = None, chc: bool = False) -> pd.DataFrame:
+    """One period for all points (start, end), or with days a window per point from its `date` column.
+
+    chc: if the store is blocked, read the CHC server instead, which is far slower. Without it a blocked store stops the read."""
     keep_day = days is not None
     points, days = periods(validate_points(points), start, end, days)
     try:
         out = daily(open_store(), points, days)
     except NETWORK as exc:  # a block, or a 404 if the store moved; check.py tells which
-        print(f"could not read {HOSTS[0]} ({exc}); reading {FALLBACK[0]} instead, which is slower", file=sys.stderr)
+        if not chc:  # the slow server only when asked for: the MCP server, if connected, is much faster
+            raise ConnectionError(f"could not read {HOSTS[0]} ({exc}). If the network blocks it, run scripts/check.py. {chc_offer(points, days)}") from None
+        print(f"could not read {HOSTS[0]} ({exc}); reading {FALLBACK[0]} instead, as --chc allows", file=sys.stderr)
         try:
             out = daily(open_chc(points, days), points, days)
         except NETWORK as exc:
-            raise ConnectionError(f"could not read {HOSTS[0]} or {FALLBACK[0]} ({exc}). If the network blocks them, run scripts/check.py; see 'Network' in the repository SKILL.md") from None
+            raise ConnectionError(f"could not read {HOSTS[0]} or {FALLBACK[0]} ({exc}). If the network blocks them, run scripts/check.py, then see 'If the script cannot run' in this skill's SKILL.md") from None
     return out if keep_day else out.drop(columns="day")
 
 
@@ -154,9 +181,10 @@ if __name__ == "__main__":
     p.add_argument("points"), p.add_argument("out"), p.add_argument("--start"), p.add_argument("--end")
     p.add_argument("--date-col", help="column with one date per point, such as the planting date")
     p.add_argument("--days", type=int, help="days to fetch after each point's date; 100 gives days 0 to 100")
+    p.add_argument("--chc", action="store_true", help="if the S3 store is blocked, read the CHC server instead (about 20 s per point-year, so slow)")
     a = p.parse_args()
     points = cli_points(p, a)
-    out = fetch(points, a.start, a.end, a.days)
+    out = fetch(points, a.start, a.end, a.days, chc=a.chc)
     out.to_csv(a.out, index=False) if a.out.endswith(".csv") else out.to_parquet(a.out, index=False, compression="zstd")
     sea = out.groupby("id").precip_mm.apply(lambda s: s.isna().all())
     print(f"{out.id.nunique()} points, {out.date.min()} to {out.date.max()}, {len(out):,} rows -> {a.out}")

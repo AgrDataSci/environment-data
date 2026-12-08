@@ -67,6 +67,10 @@ ln -s "$PWD"/environment-data/skills/* ~/.claude/skills/
 
 ---
 
+## MCP server
+
+For an AI assistant whose network blocks the data stores, [`mcp/`](mcp) holds a server that reads the stores for it, over the [Model Context Protocol](https://modelcontextprotocol.io). It is optional: the skills do not need it, and nothing starts it unless you do. Agents use it only when the scripts cannot run. See [`mcp/README.md`](mcp/README.md).
+
 ## Network
 
 The scripts read remote stores and `uv` installs their packages on first run. Sandboxed agents, such as a cloud chat session, and some institutional networks block those hosts. `python3 scripts/check.py` lists what is blocked, using the standard library only. The hosts are in [SKILL.md](SKILL.md#network), with what an agent does when they are out of reach.
@@ -75,6 +79,7 @@ The scripts read remote stores and `uv` installs their packages on first run. Sa
 
 ```sh
 uv run tests/test_fetch.py   # offline, synthetic stores
+uv run tests/test_mcp.py     # offline, the MCP server on the same stores
 python3 tests/smoke.py       # two points from every live store
 ```
 

@@ -83,7 +83,7 @@ if __name__ == "__main__":
         if any(results.values()) and (not backup or any(backup.values())):
             failed += [h for h, why in (results | backup).items() if why]
         elif any(results.values()):
-            print(f"{'':8}{need:20}will use the fallback, which is slower")
+            print(f"{'':8}{need:20}only the slow fallback, with --chc; the environment-data MCP server is faster if connected")
     if failed:
         print(f"\nThis network blocks {len(failed)} host(s). Allow them, or run the fetch on a machine with open internet:")
         sys.exit("\n".join(failed))

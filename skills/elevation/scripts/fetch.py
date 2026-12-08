@@ -62,7 +62,7 @@ def fetch(points: pd.DataFrame) -> pd.DataFrame:
             except RasterioIOError as exc:
                 # A missing ocean tile is expected; a failed connection is not nodata.
                 if "404" not in str(exc):
-                    raise ConnectionError(f"could not read {', '.join(HOSTS)} ({exc}). If the network blocks it, run scripts/check.py; see 'Network' in the repository SKILL.md") from None
+                    raise ConnectionError(f"could not read {', '.join(HOSTS)} ({exc}). If the network blocks it, run scripts/check.py, then see 'If the script cannot run' in this skill's SKILL.md") from None
     return pd.DataFrame({"id": points.id, "elevation_m": out.astype("float32")})
 
 

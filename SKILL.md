@@ -24,11 +24,16 @@ Write maniva and tricot in lowercase, always. That holds in headings, table cell
 | Dry spells, hot days, heavy rain, GDD per season or stage | `climate-hazards` | any daily series | planned |
 | How those hazards shift to 2099 | `future-climate` | World Bank CCKP, CMIP6 | planned |
 
-## Three ways to use a skill
+## Script first, server second
 
-1. **Run the script.** Resolve `scripts/fetch.py` from the selected skill directory and follow its CLI example (weather also requires a period, see "Dates"). Use this by default. Output is parquet; name the output `.csv` for CSV, which suits elevation, soil and small weather pulls (daily weather for many points gets large).
-2. **Import the script module.** Its `fetch()` takes a pandas data frame with `id`, `lat`, `lon` (and `date` for a window per point) and returns a data frame. Use it inside a larger Python pipeline.
-3. **Write your own reader.** Each skill's "If you need to read ... yourself" section gives the store path and the traps (units, scaling, projection, grid order). Use it for R, other tools or needs the script does not cover.
+1. **The skill's script, by default.** Use it whenever it runs, even with the MCP server connected: it does more and writes a file you load directly. Run it (`scripts/fetch.py` in the skill's folder; weather needs a period, see "Dates"; name the output `.csv` for CSV), import its `fetch()` into a Python pipeline, or read the store yourself from the skill's "If you need to read ... yourself" section.
+2. **The environment-data MCP server, as fallback.** Tools `daily_weather`, `elevation`, `soil`, `sources`, `source_notes`, `check_network`, often shown with a prefix such as `mcp__environment-data__`. Same stores, its own network.
+
+Switch to the server, per source, only when the script cannot run: no code execution, `uv` or packages cannot install, the store's host is blocked, the run hits memory or time limits, or (AgERA5) there is no CDS key here. Do not switch for a bad request (coordinates, IDs, dates outside a store); fix it with the user. One failed run is enough to decide.
+
+With the server, call `source_notes` before reporting and say the values came through it. Its soil is the 1 km means only.
+
+With no server either, never estimate values. Give the user the exact command and three options: connect the server ([how](https://github.com/AgrDataSci/environment-data/tree/main/mcp#readme)), allow the blocked hosts, or run the command on their own machine.
 
 ## Points
 
@@ -58,21 +63,16 @@ The scripts read remote stores, and `uv` installs their packages on first run, s
 | `elevation` | `copernicus-dem-90m.s3.amazonaws.com` |
 | `soilgrids-soil` | `huggingface.co` and the download host it redirects to, which `scripts/check.py` names; `files.isric.org` at 250 m |
 
-The CHIRPS and CHIRTS scripts switch to `data.chc.ucsb.edu`, the producer's own server, by themselves when their first host is blocked. That is the same data and needs no action; report which host was used. `python3 scripts/check.py [skill ...]` tests them with the standard library only, so it runs where nothing can be installed. When a script cannot read its store, its error names the host and points here.
+When their store is blocked, the CHIRPS and CHIRTS scripts stop and estimate how long `data.chc.ucsb.edu` (same data, 20 to 60 s per point-year) would take. Prefer the MCP server; without it, rerun with `--chc`, asking the user first if the estimate is over 10 minutes. `python3 scripts/check.py [skill ...]` tests them with the standard library only, so it runs where nothing can be installed. When a script cannot read its store, its error names the host and points here.
 
-When a host is blocked:
-
-1. Run `scripts/check.py` once and report the blocked hosts as it prints them. Do not retry with other tools, mirrors or another data source the user did not ask for. The built-in CHC fallback is the only exception.
-2. Never estimate, simulate or fill in the values. A blocked network is not missing data.
-3. Prepare everything that needs no network: the points file and the exact command.
-4. Give the user two ways forward: allow the hosts in the agent's network settings (the change may only apply to a new session), or run the command on their own machine and share the output file.
+When a host is blocked, run `scripts/check.py` once, report what it prints, then follow "Script first, server second". Do not try other tools, mirrors or sources.
 
 ## Rules
 
 1. Open the one skill the question needs. Each is self-contained. Pass the same points and dates between skills.
 2. To run a script, use `uv run`. It needs only `uv`, which fetches Python and the packages on first run. If `uv` is missing, give the user the one-line install from https://docs.astral.sh/uv/getting-started/installation/ and ask before installing.
 3. Return the output path, source/store, grid, units, actual dates (or soil depths/statistic), retrieval date and relevant caveats. Values are gridded estimates for a cell, not station readings for a point.
-4. Report points and variables with missing values, including partial date gaps. Missing coordinates, coverage limits and source masks are different from network or authentication failures; do not label every failure as water or fill gaps silently. For a network failure follow "Network".
+4. Report points and variables with missing values, including partial date gaps. Missing coordinates, coverage limits and source masks are different from network or authentication failures; do not label every failure as water or fill gaps silently. For a network failure follow "Network"; for any other reason the script cannot run, "Script first, server second".
 5. Return daily data when a calling skill asked for it. Start hazard analysis only when the user asked for it.
 6. Never invent a DOI, licence or date. Each skill ends with what to cite.
 

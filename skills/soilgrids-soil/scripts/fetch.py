@@ -8,7 +8,7 @@
     uv run fetch.py points.csv soil-q05.parquet --res 250 --stat Q0.05
 
 points.csv needs columns id, lat, lon. Writes CSV if out ends in .csv, else parquet. Values are in conventional units (see SKILL.md).
-1 km, the default, reads the lon/lat Zarr copy of ISRIC's 1 km means.
+1 km, the default, reads the lon/lat Zarr copy of ISRIC's 1 km means, the store the environment-data MCP server reads.
 250 m reads ISRIC's own files, with prediction intervals."""
 
 import argparse
@@ -104,7 +104,7 @@ def fetch(points: pd.DataFrame, props: list[str], depths: list[str], stat: str =
     try:
         out = read_1km(points, props, depths) if res == 1000 else read_250(points, props, depths, stat)
     except (OSError, aiohttp.ClientError) as exc:  # a block, or a 404 if the store moved; check.py tells which
-        raise ConnectionError(f"could not read {', '.join(hosts)} ({exc}). If the network blocks it, run scripts/check.py; see 'Network' in the repository SKILL.md") from None
+        raise ConnectionError(f"could not read {', '.join(hosts)} ({exc}). If the network blocks it, run scripts/check.py, then see 'If the script cannot run' in this skill's SKILL.md") from None
     return pd.DataFrame({"id": points.id.values, **out})
 
 

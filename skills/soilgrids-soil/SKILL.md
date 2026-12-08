@@ -5,7 +5,7 @@ description: Fetch SoilGrids 2.0 soil properties at standard depths for land poi
 
 # SoilGrids 2.0 soil properties for points
 
-SoilGrids is ISRIC's global map of soil properties, predicted at 250 m from about 240,000 soil profiles with machine learning. Each property comes at six depths with a mean and a 90% prediction interval. ISRIC also publishes 1 km averages of the mean. By default the script reads those 1 km means from a lon/lat Zarr copy on Hugging Face; `--res 250` reads ISRIC's own 250 m files. No key, nothing to download first.
+SoilGrids is ISRIC's global map of soil properties, predicted at 250 m from about 240,000 soil profiles with machine learning. Each property comes at six depths with a mean and a 90% prediction interval. ISRIC also publishes 1 km averages of the mean. By default the script reads those 1 km means from a lon/lat Zarr copy on Hugging Face, the same store as the environment-data MCP server; `--res 250` reads ISRIC's own 250 m files. No key, nothing to download first.
 
 ## Run
 
@@ -23,7 +23,7 @@ Needs only `uv` ([install](https://docs.astral.sh/uv/getting-started/installatio
 
 1 km suits most points, and especially those whose location is uncertain by more than a few hundred metres, such as tricot sites, which are displaced up to 1.5 km for privacy. Use `--res 250` for prediction intervals (`--stat`), `ocd`, `ocs` or the 100–200 cm layer, or when locations are exact; expect 20 to 30 s for 1,000 points and 27 layers, as each layer costs a 6 MB index download plus one small read per strip the points touch.
 
-The script needs `pypi.org` and `files.pythonhosted.org` on first run, and for the data `huggingface.co` and the download host it redirects to (`scripts/check.py` in the repository names it), or `files.isric.org` at 250 m. If it reports a host it cannot reach, the network is blocked, not the data missing: say so, name the host, and give the user the command to run on an open network. Do not switch source or estimate values.
+The script needs `pypi.org` and `files.pythonhosted.org` on first run, and for the data `huggingface.co` and the download host it redirects to (`scripts/check.py` in the repository names it), or `files.isric.org` at 250 m. If it reports a host it cannot reach, the network is blocked, not the data missing: say so, name the host, and follow "If the script cannot run" below. Do not switch source or estimate values.
 
 ## Properties and units
 
@@ -63,6 +63,10 @@ clay.mean(["lat", "lon"])
 - It has `clay`, `sand`, `silt`, `soc`, `nitrogen`, `phh2o`, `cec`, `bdod`, `cfvo` and water content at 10, 33 and 1500 kPa (`wv0010`, `wv0033`, `wv1500`, in vol %). There is no `ocd`, no `ocs` and no 100–200 cm layer. It holds means only.
 - It was reprojected from ISRIC's grid by nearest neighbour, so about a third of cells hold the value of an adjacent ISRIC cell. Area means are unaffected; for a point, that is a neighbour within about 1 km.
 - The URL is pinned to one commit. If it stops resolving, use `--res 250` or the ISRIC files below. Do not switch to `main` unpinned.
+
+## If the script cannot run
+
+Use the script whenever it runs. Only if it cannot (no code execution, packages cannot install, a blocked host, memory or time limits) and the environment-data MCP server is connected, call its `soil` tool with the same points and dates, then `source_notes`, and say the values came through the server. It gives the 1 km means only: no 250 m, no prediction intervals. Otherwise never estimate values: give the user the exact command, and suggest connecting the server ([how](https://github.com/AgrDataSci/environment-data/tree/main/mcp#readme)), allowing the host, or running it on their own machine.
 
 ## If you need to read the files yourself
 
