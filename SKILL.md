@@ -19,7 +19,7 @@ Write maniva and tricot in lowercase, always. That holds in headings, table cell
 | Daily Tmax and Tmin | [chirts-temperature](skills/chirts-temperature/SKILL.md) | CHIRTS-ERA5, 0.05°, 1981 onward; check store end date | ready |
 | Radiation, humidity, wind, ET | [agera5-climate](skills/agera5-climate/SKILL.md) | AgERA5, 0.1°, needs a free CDS key | ready |
 | Elevation | [elevation](skills/elevation/SKILL.md) | Copernicus 90 m DEM | ready |
-| Soil texture, carbon, nitrogen, pH, CEC, bulk density | [soilgrids-soil](skills/soilgrids-soil/SKILL.md) | SoilGrids 2.0, 250 m or 1 km mean, six depths | ready |
+| Soil texture, carbon, nitrogen, pH, CEC, bulk density | [soilgrids-soil](skills/soilgrids-soil/SKILL.md) | SoilGrids 2.0, 1 km mean or 250 m with intervals, standard depths | ready |
 | District and province | `admin-boundaries` | GAUL 2025 | planned |
 | Dry spells, hot days, heavy rain, GDD per season or stage | `climate-hazards` | any daily series | planned |
 | How those hazards shift to 2099 | `future-climate` | World Bank CCKP, CMIP6 | planned |
@@ -56,7 +56,7 @@ The scripts read remote stores, and `uv` installs their packages on first run, s
 | `chirts-temperature` | `huggingface.co` and the download host it redirects to, which `scripts/check.py` names, or else `data.chc.ucsb.edu` |
 | `agera5-climate` | `arco.datastores.ecmwf.int` |
 | `elevation` | `copernicus-dem-90m.s3.amazonaws.com` |
-| `soilgrids-soil` | `files.isric.org`; regional 1 km reads also need `huggingface.co` and its download host |
+| `soilgrids-soil` | `huggingface.co` and the download host it redirects to, which `scripts/check.py` names; `files.isric.org` at 250 m |
 
 The CHIRPS and CHIRTS scripts switch to `data.chc.ucsb.edu`, the producer's own server, by themselves when their first host is blocked. That is the same data and needs no action; report which host was used. `python3 scripts/check.py [skill ...]` tests them with the standard library only, so it runs where nothing can be installed. When a script cannot read its store, its error names the host and points here.
 

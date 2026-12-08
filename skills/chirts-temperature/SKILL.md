@@ -5,7 +5,7 @@ description: Fetch daily CHIRTS-ERA5 maximum and minimum temperature for land po
 
 # CHIRTS-ERA5 daily temperature for points
 
-CHIRTS (Climate Hazards Center InfraRed Temperature with Stations) estimates 2 m air temperature from infrared satellite data blended with station records. This reads **CHIRTS-ERA5**, the ERA5-driven reconstruction that extends the record to the present, from the Zarr store on Hugging Face (`aaguilar90/chirts-era5-daily`, CC BY 4.0). Same 0.05° grid as CHIRPS. Open access, no key, nothing to download first.
+CHIRTS (Climate Hazards Center InfraRed Temperature with Stations) estimates 2 m air temperature from infrared satellite data blended with station records. This reads **CHIRTS-ERA5**, the ERA5-driven reconstruction that extends the record to the present, from the Zarr store on Hugging Face (`CGIAR-CDH/chirts-era5-daily`, CC BY 4.0). Same 0.05° grid as CHIRPS. Open access, no key, nothing to download first.
 
 ## Run
 
@@ -30,7 +30,7 @@ Chunks are 128 days × 15° × 15°, one file each, so a point read fetches the 
 
 ```python
 import xarray as xr
-ds = xr.open_zarr("https://huggingface.co/datasets/aaguilar90/chirts-era5-daily/resolve/main/chirts-era5-daily.zarr",
+ds = xr.open_zarr("https://huggingface.co/datasets/CGIAR-CDH/chirts-era5-daily/resolve/main/chirts-era5-daily.zarr",
                   consolidated=True, chunks={})
 ```
 
@@ -68,4 +68,4 @@ Return the output path, actual date range, units, source/store, grid resolution 
 
 ## Cite
 
-Identify the actual product as CHIRTS-ERA5 and cite the [redistributed dataset](https://huggingface.co/datasets/aaguilar90/chirts-era5-daily) with its access date. Background method paper: Funk C et al. (2019). A high-resolution 1983–2016 Tmax climate data record based on infrared temperatures and stations. Journal of Climate 32, 5639–5658. https://doi.org/10.1175/JCLI-D-18-0698.1. Store: https://huggingface.co/datasets/aaguilar90/chirts-era5-daily
+Identify the actual product as CHIRTS-ERA5 and cite the [redistributed dataset](https://huggingface.co/datasets/CGIAR-CDH/chirts-era5-daily) with its access date. Background method paper: Funk C et al. (2019). A high-resolution 1983–2016 Tmax climate data record based on infrared temperatures and stations. Journal of Climate 32, 5639–5658. https://doi.org/10.1175/JCLI-D-18-0698.1. Store: https://huggingface.co/datasets/CGIAR-CDH/chirts-era5-daily
