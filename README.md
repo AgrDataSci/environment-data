@@ -79,7 +79,7 @@ The scripts read remote stores and `uv` installs their packages on first run. Sa
 ```sh
 uv run tests/test_fetch.py   # offline, synthetic stores
 uv run tests/test_mcp.py     # offline, the MCP server on the same stores
-uv run tests/test_plugin.py  # the plugin manifests agree
+python3 tests/test_plugin.py  # the plugin manifests agree
 python3 tests/smoke.py       # two points from every live store
 Rscript tests/test_indices.R # climate-hazards against climatrends reference values
 ```

@@ -19,7 +19,7 @@ jobs:
       - name: MCP server on the same stores
         run: uv run tests/test_mcp.py
       - name: Plugin manifests agree
-        run: uv run tests/test_plugin.py
+        run: python3 tests/test_plugin.py
 
   climate-hazards:
     runs-on: ubuntu-latest
