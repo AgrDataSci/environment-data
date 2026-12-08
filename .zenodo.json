@@ -1,0 +1,95 @@
+{
+  "title": "Environmental data access for research. AI-ready tools for weather, soil and elevation",
+  "upload_type": "software",
+  "version": "0.1.0",
+  "description": "<p>Provides AI agent skills and Python scripts that retrieve daily weather from CHIRPS v3, CHIRTS-ERA5 and AgERA5, elevation from the Copernicus 90 m DEM, and soil properties from SoilGrids 2.0 at 1 km or 250 m. The tools take geographic coordinates for points such as farms, trial sites and survey households, and return tables that join on point and date.</p><p>A climate-hazards skill turns any daily series into climatrends indices, such as dry spells, heavy rain, hot days, degree-days and heat stress, per season or growth stage. It runs the climatrends R package and, where R is not available, the pyclimatrends Python port, checked against reference values computed in R.</p><p>Each script runs on its own, outside any AI agent, for reproducible data retrieval in research workflows. The repository installs as a plugin for Claude, ChatGPT and Codex, with a hosted MCP server that runs the same code for assistants whose network cannot reach the data stores.</p><p>The software works as a standalone tool and serves as the environmental data layer of <a href=\"https://github.com/AgrDataSci/maniva\">maniva</a>, an open commons for agricultural research. Each data source keeps its own licence and terms of use. Cite the data sources named in each skill for any value you use.</p>",
+  "creators": [
+    {
+      "name": "Youngberg, Brayden",
+      "affiliation": "Bioversity International",
+      "orcid": "0009-0008-0103-0208"
+    },
+    {
+      "name": "de Sousa, Kauê",
+      "affiliation": "Bioversity International",
+      "orcid": "0000-0002-7571-7845"
+    }
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "language": "eng",
+  "keywords": [
+    "environmental data",
+    "climate data",
+    "soil data",
+    "elevation",
+    "climate indices",
+    "climatrends",
+    "CHIRPS",
+    "CHIRTS",
+    "AgERA5",
+    "SoilGrids",
+    "Copernicus DEM",
+    "agricultural research",
+    "AI-ready documentation",
+    "agent skills",
+    "Model Context Protocol",
+    "maniva"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/AgrDataSci/environment-data",
+      "relation": "isSupplementTo",
+      "scheme": "url",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "10.5281/zenodo.24011051",
+      "relation": "isPartOf",
+      "scheme": "doi",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "10.5281/zenodo.3923785",
+      "relation": "requires",
+      "scheme": "doi",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "10.21105/joss.04405",
+      "relation": "references",
+      "scheme": "doi",
+      "resource_type": "publication-article"
+    },
+    {
+      "identifier": "10.15780/G2JQ0P",
+      "relation": "references",
+      "scheme": "doi",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "10.1175/JCLI-D-18-0698.1",
+      "relation": "references",
+      "scheme": "doi",
+      "resource_type": "publication-article"
+    },
+    {
+      "identifier": "10.24381/cds.6c68c9bb",
+      "relation": "references",
+      "scheme": "doi",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "10.5270/ESA-c5d3d65",
+      "relation": "references",
+      "scheme": "doi",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "10.5194/soil-7-217-2021",
+      "relation": "references",
+      "scheme": "doi",
+      "resource_type": "publication-article"
+    }
+  ]
+}
