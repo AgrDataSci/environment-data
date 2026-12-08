@@ -3,19 +3,24 @@ message: "If you use these skills, please cite them as below. Cite the data sour
 type: software
 title: "Environmental data access for research. AI-ready tools for weather, soil and elevation"
 abstract: >-
-  Provides AI agent skills and Python scripts for retrieving
-  daily weather data from CHIRPS, CHIRTS-ERA5 and AgERA5, elevation from
-  Copernicus DEM, and soil properties from SoilGrids 2.0. The tools accept
-  geographic coordinates for locations such as cities, farms, trial sites
-  and survey households. Each script can run independently
-  of an AI agent, supporting reproducible data retrieval in research
-  workflows. An optional MCP server runs the same scripts for AI
-  assistants whose own network cannot reach the data stores. The software
-  works as a standalone tool and serves as the environmental data layer of
-  maniva, an open commons for agricultural research
-  (doi:10.5281/zenodo.24011051).
+  Provides AI agent skills and Python scripts that retrieve daily weather
+  from CHIRPS v3, CHIRTS-ERA5 and AgERA5, elevation from the Copernicus
+  90 m DEM, and soil properties from SoilGrids 2.0 at 1 km or 250 m. The
+  tools take geographic coordinates for points such as farms, trial sites
+  and survey households, and return tables that join on point and date. A
+  climate-hazards skill turns any daily series into climatrends indices,
+  such as dry spells, heavy rain, hot days, degree-days and heat stress,
+  per season or growth stage. It runs the climatrends R package and, where
+  R is not available, the pyclimatrends Python port, checked against
+  reference values computed in R. Each script runs on its own, outside any
+  AI agent, for reproducible data retrieval in research workflows. The
+  repository installs as a plugin for Claude, ChatGPT and Codex, with a
+  hosted MCP server that runs the same code for assistants whose network
+  cannot reach the data stores. The software works as a standalone tool and
+  serves as the environmental data layer of maniva, an open commons for
+  agricultural research (doi:10.5281/zenodo.24011051).
 version: "0.1.0"
-date-released: 2026-12-03
+date-released: 2026-12-08
 authors:
   - family-names: Youngberg
     given-names: Brayden
@@ -24,18 +29,41 @@ authors:
   - family-names: de Sousa
     given-names: Kauê
     orcid: https://orcid.org/0000-0002-7571-7845
-    affiliation: "Bioversity International"
+    affiliation: "Bioversity International; University of Inland Norway"
 repository-code: https://github.com/AgrDataSci/environment-data
 license: MIT
 keywords:
-  - environment data
+  - environmental data
   - climate data
   - soil data
+  - elevation
+  - climate indices
+  - climatrends
   - CHIRPS
   - CHIRTS
   - AgERA5
   - SoilGrids
+  - Copernicus DEM
   - agricultural research
   - AI-ready documentation
   - agent skills
+  - Model Context Protocol
   - maniva
+references:
+  - type: article
+    title: "Climate variability indices for ecological and crop models in R: the climatrends package"
+    doi: 10.21105/joss.04405
+    journal: "Journal of Open Source Software"
+    volume: 8
+    issue: 85
+    start: 4405
+    year: 2023
+    authors:
+      - family-names: de Sousa
+        given-names: Kauê
+      - family-names: van Etten
+        given-names: Jacob
+      - family-names: Neby
+        given-names: Magne
+      - family-names: Solberg
+        given-names: Svein Øivind

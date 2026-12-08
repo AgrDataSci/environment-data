@@ -18,6 +18,10 @@ def read(path: str) -> dict:
 claude, openai = read(".claude-plugin/plugin.json"), read("plugin.json")
 citation = re.search(r'^version: "(.+)"$', (ROOT / "CITATION.cff").read_text(), re.MULTILINE)[1]
 assert claude["version"] == openai["version"] == citation, "the version differs between the plugin manifests and CITATION.cff"
+zenodo = read(".zenodo.json")
+assert zenodo["version"] == citation, "the version differs between .zenodo.json and CITATION.cff"
+licence = re.search(r"^license: (.+)$", (ROOT / "CITATION.cff").read_text(), re.MULTILINE)[1]
+assert zenodo["license"] == licence == claude["license"], "the licence differs between .zenodo.json, CITATION.cff and the plugin"
 assert claude["description"] == openai["description"], "the plugin manifests describe the plugin differently"
 servers = [read(path)["mcpServers"]["environment-data"]["url"] for path in (".mcp.json", "mcp.json")]
 assert servers[0] == servers[1], "the MCP files point to different servers"
