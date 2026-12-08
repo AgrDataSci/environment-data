@@ -20,7 +20,7 @@ Settings are environment variables, so the same file runs on a laptop, a contain
   MAX_VALUES        values, rows times columns, a call returns in its message (3000); a larger table goes to a file
   MAX_POINT_DAYS    point-days a call reads from a weather store (1500000); a read of that size takes minutes
   MAX_READS         store reads running at once, across all calls (2); each holds hundreds of MB, so more need more memory
-  MAX_SECONDS       how long one read may run before it is stopped (900)"""
+  MAX_SECONDS       how long one read may run before it is stopped (540)"""
 
 import argparse
 import asyncio
@@ -44,7 +44,7 @@ MAX_POINTS = int(os.environ.get("MAX_POINTS", 200))
 MAX_VALUES = int(os.environ.get("MAX_VALUES", 3000))  # about 10,000 tokens of CSV
 MAX_POINT_DAYS = int(os.environ.get("MAX_POINT_DAYS", 1_500_000))
 READS = anyio.CapacityLimiter(int(os.environ.get("MAX_READS", 2)))  # further reads wait their turn rather than run the host out of memory
-MAX_SECONDS = int(os.environ.get("MAX_SECONDS", 900))
+MAX_SECONDS = int(os.environ.get("MAX_SECONDS", 540))  # under Cloud Run's 600 s request limit, so the caller gets this message, not a dropped connection
 RUN = ["uv", "run", "--quiet"]  # how a skill's script runs; each script installs its own packages
 THREADS = {"chirts-temperature": 4}  # each CHIRTS thread holds a 92 MB chunk, and the default 32 need more memory than a small host has
 HOST, PORT, PATH = os.environ.get("HOST", "127.0.0.1"), int(os.environ.get("PORT", 8000)), os.environ.get("MCP_PATH", "/mcp")
