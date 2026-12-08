@@ -29,7 +29,7 @@ authors:
   - family-names: de Sousa
     given-names: Kauê
     orcid: https://orcid.org/0000-0002-7571-7845
-    affiliation: "Bioversity International; University of Inland Norway"
+    affiliation: "Bioversity International"
 repository-code: https://github.com/AgrDataSci/environment-data
 license: MIT
 keywords:
