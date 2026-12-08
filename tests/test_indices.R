@@ -77,4 +77,15 @@ expect(!anyNA(got$ETo) && isTRUE(all.equal(got$ETo[1], got$ETo[2])), "ETo beyond
 msg = tryCatch(run(series, tempfile(fileext = ".csv"), c("--index", "gdd", "--tbas", "8")), error = conditionMessage)
 expect(grepl("unknown option --tbas", msg), "a mistyped option is refused")
 
+# a join of two weather outputs on id and date, as pandas writes it: day and cell_lat get suffixes
+x = read.csv(series, colClasses = c(id = "character"))
+joined = x; joined$day_x = joined$day; joined$day_y = joined$day; joined$day = NULL
+joined$cell_lat_x = joined$lat; joined$lat = NULL
+both = tempfile(fileext = ".csv")
+write.csv(joined, both, row.names = FALSE)
+out = tempfile(fileext = ".csv")
+invisible(run(both, out, c("--index", "rainfall,eto", "--from", "0", "--to", "29")))
+got = read.csv(out, colClasses = c(id = "character"))
+expect(all(got$n_days == 30) && !anyNA(got$ETo), "a joined file is read through its suffixed day and cell_lat columns")
+
 if (failed > 0) quit(status = 1)

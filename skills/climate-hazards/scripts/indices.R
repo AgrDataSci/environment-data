@@ -61,6 +61,11 @@ read_table = function(path) {
   } else {
     x = as.data.frame(nanoparquet::read_parquet(path))
   }
+  # joining two weather outputs on id and date suffixes the columns both have (day_x and day_y in pandas, day.x
+  # and day.y in R); take the first of each under its own name, so --from, --to and ETo find day and cell_lat
+  base = sub("[._][xy]$", "", names(x))
+  renamed = base != names(x) & !duplicated(base) & !base %in% names(x)
+  names(x)[renamed] = base[renamed]
   x$id = as.character(x$id)  # keep identifiers as text, leading zeros included
   x$date = as.Date(x$date)
   x
