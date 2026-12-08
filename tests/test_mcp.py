@@ -1,13 +1,15 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["pytest", "mcp>=2,<3", "xarray", "zarr>=3", "icechunk", "dask", "fsspec", "aiohttp", "aiohttp-retry", "h5netcdf", "h5py", "pandas", "pyarrow", "rasterio", "numpy"]
+# dependencies = ["pytest", "mcp>=2,<3", "pandas", "pyarrow", "numpy"]
 # ///
-"""Offline tests of mcp/server.py: its tools called through an MCP client, on the synthetic stores of test_fetch.py.
+"""Offline tests of mcp/server.py: its tools called through an MCP client, with made-up values in place of the skills' scripts.
+The scripts themselves are tested in test_fetch.py.
 
     uv run tests/test_mcp.py
 """
 
 import asyncio
+import importlib.util
 import inspect
 import io
 import sys
@@ -21,17 +23,46 @@ from starlette.testclient import TestClient
 from mcp import Client
 
 ROOT = Path(__file__).parents[1]
-sys.path.insert(0, str(ROOT / "tests"))
-import test_fetch as tf  # noqa: E402
-
-srv = tf.load(ROOT / "mcp" / "server.py")
+spec = importlib.util.spec_from_file_location("server", ROOT / "mcp" / "server.py")
+srv = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(srv)
 POINTS = [{"id": "a", "lat": 5.1, "lon": 2.2, "date": "2023-02-01"}, {"id": "b", "lat": -3.3, "lon": 36.7, "date": "2023-06-15"},
           {"id": "c", "lat": 5.2, "lon": 2.3}, {"id": "d", "lat": None, "lon": 2.0, "date": "2023-03-01"}]  # c has no date, d no coordinates
 
+calls = []  # (skill, options) of each script the server asked for
+
+
+async def fake_run(skill: str, points: pd.DataFrame, *options: str) -> pd.DataFrame:
+    """Stands in for the server's run(): no script, no network. Elevation and soil are made from the latitude (soil is
+    masked south of the equator), weather is a tenth of the day of the year, and a point without coordinates gets no values."""
+    calls.append((skill, options))
+    given = dict(zip(options[::2], options[1::2]))  # every option the server passes takes a value
+    if skill == "elevation":
+        return pd.DataFrame({"id": points.id, "elevation_m": points.lat * 100})
+    if skill == "soilgrids-soil":
+        props = given.get("--props", "clay,sand,silt,soc,nitrogen,phh2o,cec,bdod,cfvo").split(",")
+        depths = given.get("--depths", "0-5cm,5-15cm,15-30cm").split(",")
+        return pd.DataFrame({"id": points.id, **{f"{p}_{d.replace('-', '_')}": points.lat.where(points.lat > 0) for p in props for d in depths}})
+    rows = []
+    for point in points.itertuples():
+        if "--days" in given:
+            if pd.isna(point.date):
+                continue
+            first, count = pd.Timestamp(point.date), int(given["--days"]) + 1
+        else:
+            first, count = pd.Timestamp(given["--start"]), (pd.Timestamp(given["--end"]) - pd.Timestamp(given["--start"])).days + 1
+        for day in range(count):
+            when = first + pd.Timedelta(days=day)
+            value = when.day_of_year / 10 if pd.notna(point.lat) else np.nan
+            rows.append({"id": point.id, "date": when.date(), "day": day, **dict.fromkeys(srv.SOURCES[skill][1], value)})
+    return pd.DataFrame(rows)
+
+
 @pytest.fixture
 def server(monkeypatch, tmp_path):
-    """The server running fake_skill.py in place of each skill's script, with its saved files in a folder of the test."""
-    monkeypatch.setattr(srv, "RUN", [sys.executable, str(ROOT / "tests" / "fake_skill.py")])
+    """The server with fake_run() in place of the skills' scripts, and its saved files in a folder of the test."""
+    calls.clear()
+    monkeypatch.setattr(srv, "run", fake_run)
     monkeypatch.setattr(srv, "FILES", tmp_path / "files")
     monkeypatch.setenv("CDSAPI_KEY", "test")
     return srv.server
@@ -56,28 +87,29 @@ def test_static_tools_say_which_points_have_no_values(server):
 
 def test_soil_is_the_1km_means_through_the_script(server):
     _, text, table = ask(server, "soil", points=POINTS, properties=["clay", "soc"], depths=["0-5cm", "30-60cm"])
+    assert calls[-1] == ("soilgrids-soil", ("--res", "1000", "--props", "clay,soc", "--depths", "0-5cm,30-60cm"))
     assert list(table.columns) == ["id", "clay_0_5cm", "clay_30_60cm", "soc_0_5cm", "soc_30_60cm"] and "clay %, soc g/kg" in text
     assert table.set_index("id").loc["a", "clay_0_5cm"] == 5.1 and "['b', 'd']" in text  # b is masked here, d has no coordinates
     assert "1 km" in text and "250" not in text
-    _, text, table = ask(server, "soil", points=POINTS)  # the script's defaults
-    assert len(table.columns) == 1 + 9 * 3 and "clay %" in text
-    failed, text, _ = ask(server, "soil", points=POINTS, properties=["rain"])
-    assert failed and "unknown ['rain']" in text and "ValueError" not in text  # the script's message, without the error's name
+    _, text, table = ask(server, "soil", points=POINTS)
+    assert calls[-1] == ("soilgrids-soil", ("--res", "1000")) and len(table.columns) == 1 + 9 * 3 and "clay %" in text  # the script's defaults
     assert not {"stat", "resolution"} & set(inspect.signature(srv.soil).parameters)
 
 
 def test_one_period_joins_the_sources(server):
     failed, text, table = ask(server, "daily_weather", points=POINTS, start="2023-03-01", end="2023-03-03", variables=["precip_mm", "tmax_c", "et0"])
+    period = ("--start", "2023-03-01", "--end", "2023-03-03")
+    assert sorted(calls) == [("agera5-climate", (*period, "--vars", "et0")), ("chirps-rainfall", period), ("chirts-temperature", period)]
     assert not failed and list(table.columns) == ["id", "date", "precip_mm", "tmax_c", "et0"] and len(table) == 12
     a = table[table.id == "a"]
-    assert a.tmax_c.tolist() == a.et0.tolist() == [6.0, 6.1, 6.2]  # a tenth of the day of the year
-    assert a.precip_mm.tolist() == [518400.0, 527040.0, 535680.0]  # the same, read as kg m-2 s-1 and returned per day
+    assert a.precip_mm.tolist() == a.tmax_c.tolist() == a.et0.tolist() == [6.0, 6.1, 6.2]  # one row per day, the sources side by side
     assert table[table.id == "d"].precip_mm.isna().all() and "'d'" in text
     assert text.count("source: ") == 3 and "dates: 2023-03-01 to 2023-03-03" in text
 
 
 def test_a_window_per_point_and_its_summaries(server):
     _, text, table = ask(server, "daily_weather", points=POINTS, days=30)
+    assert calls[0][1] == ("--date-col", "date", "--days", "30")
     assert table.groupby("id").day.max().to_dict() == {"a": 30, "b": 30, "d": 30} and "no date, so no window fetched: ['c']" in text
     _, _, month = ask(server, "daily_weather", points=POINTS, days=30, summary="monthly", variables=["et0", "tmax_c"])
     feb = month[(month.id == "a") & (month.month == "2023-02")].iloc[0]
@@ -91,8 +123,7 @@ def test_a_caller_is_told_what_to_change(server, monkeypatch):
     for args, said in (
         ({"start": "2023-03-01"}, "give start and end"),
         ({"start": "2023-03-01", "end": "2023-03-03", "variables": ["rain"]}, "unknown variables"),
-        ({"start": "2023-03-01", "end": "2023-03-03", "points": POINTS * 2}, "unique"),
-        ({"start": "2022-12-01", "end": "2023-01-03"}, "within 2023-01-01 to 2023-12-31"),
+        ({"start": "2023-03-01", "end": "2023-03-03", "summary": "weekly"}, "summary is"),
     ):
         failed, text, _ = ask(server, "daily_weather", **{"points": POINTS, **args})
         assert failed and said in text, text
@@ -147,22 +178,24 @@ def test_values_are_never_rounded(monkeypatch, tmp_path):
     assert pd.read_parquet(saved).precip_mm.tolist() == rain.precip_mm.tolist()  # the file holds the script's values as they were
 
 
-def stopped(server, monkeypatch, code: str) -> str:
-    """The elevation tool's answer when its script runs this Python code instead."""
+def stopped(monkeypatch, code: str) -> str:
+    """The elevation tool's answer when the server's real run() starts this Python code in place of the script."""
     monkeypatch.setattr(srv, "RUN", [sys.executable, "-c", code])
-    failed, text, _ = ask(server, "elevation", points=POINTS)
+    failed, text, _ = ask(srv.server, "elevation", points=POINTS)
     assert failed
     return text
 
 
-def test_a_script_that_stops_is_explained(server, monkeypatch):
+def test_a_script_that_stops_is_explained(monkeypatch):
+    text = stopped(monkeypatch, "raise ValueError('unknown [\\'rain\\']')")
+    assert "unknown ['rain']" in text and "ValueError" not in text  # its message, without the error's name
     blocked = "raise ConnectionError(\"could not read example.org (refused). If the network blocks it, run scripts/check.py, then see 'If the script cannot run' in this skill's SKILL.md\")"
-    text = stopped(server, monkeypatch, blocked)  # a skill's message tells a client to use the server; from the server it must not
+    text = stopped(monkeypatch, blocked)  # a skill's message tells a client to use the server; from the server it must not
     assert "example.org" in text and "check_network" in text and "SKILL.md" not in text
-    text = stopped(server, monkeypatch, "import os, signal; os.kill(os.getpid(), signal.SIGKILL)")  # as the host does when memory runs out
+    text = stopped(monkeypatch, "import os, signal; os.kill(os.getpid(), signal.SIGKILL)")  # as the host does when memory runs out
     assert "lack of memory" in text
     monkeypatch.setattr(srv, "MAX_SECONDS", 1)
-    assert "was stopped" in stopped(server, monkeypatch, "import time; time.sleep(30)")
+    assert "was stopped" in stopped(monkeypatch, "import time; time.sleep(30)")
 
 
 if __name__ == "__main__":
