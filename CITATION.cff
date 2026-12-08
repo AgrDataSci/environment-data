@@ -14,7 +14,7 @@ abstract: >-
   works as a standalone tool and serves as the environmental data layer of
   maniva, an open commons for agricultural research
   (doi:10.5281/zenodo.24011051).
-version: "0.0.1"
+version: "0.1.0"
 date-released: 2026-12-03
 authors:
   - family-names: Youngberg
