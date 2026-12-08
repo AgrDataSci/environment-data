@@ -42,7 +42,7 @@ The whole series of each point is the window unless you narrow it.
 - **A season or stage per point.** Fetch the weather with `--date-col planting_date --days N`, then pass `--from` and `--to` in days since planting (both inclusive). A stage such as flowering is then the same crop-age slice for every point, whatever its planting date. Run once per stage.
 - **One calendar period.** `--start` and `--end` (ISO dates) for all points.
 
-Indices are computed only on a complete window, every day present with values. A point with a missing day or value gets NA, `complete = FALSE`, and its ID on stderr; report those IDs. Never fill a gap to get an index: a missing day is not a dry day.
+Indices are computed only on a complete window: every day from `--from` to `--to` (or `--start` to `--end`) present with values. A point whose rows stop short of the window, or with a missing day or value, gets NA, `complete = FALSE`, and its ID on stderr; report those IDs. Never fill a gap to get an index: a missing day is not a dry day.
 
 ## Parameters are the user's
 

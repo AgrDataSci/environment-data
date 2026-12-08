@@ -10,8 +10,8 @@
 # Columns are found by name: rain from precip_mm or precip, Tmax from tmax_c or tmax,
 # Tmin from tmin_c or tmin, latitude from cell_lat or lat (ETo only), day (optional).
 # Writes CSV if out ends in .csv, else parquet. One row per id, or one row per event
-# for late_frost. Indices are computed only on complete windows: an id with a missing
-# day or value gets NA and complete = FALSE, and is listed on stderr.
+# for late_frost. Indices are computed only on complete windows: an id whose rows stop short
+# of the window asked for, or miss a day or value, gets NA and complete = FALSE, and is listed on stderr.
 
 need = c("climatrends", "nanoparquet")
 miss = need[!vapply(need, requireNamespace, logical(1), quietly = TRUE)]
@@ -88,11 +88,13 @@ pick = function(x, what, required) {
   hit[1]
 }
 
-# one window per id, in date order; complete when every day between the first and last is present with values
-complete_window = function(w, cols) {
+# one window per id, in date order; complete when it spans the window asked for, with every day present with values
+complete_window = function(w, cols, opt) {
   w = w[order(w$date), ]
   days = as.integer(diff(range(w$date))) + 1L
-  ok = nrow(w) == days && !anyDuplicated(w$date) && all(stats::complete.cases(w[, cols, drop = FALSE]))
+  spans = (is.null(opt$from) || min(w$day) == num(opt$from)) && (is.null(opt$to) || max(w$day) == num(opt$to)) &&
+    (is.null(opt$start) || min(w$date) == as.Date(opt$start)) && (is.null(opt$end) || max(w$date) == as.Date(opt$end))
+  ok = spans && nrow(w) == days && !anyDuplicated(w$date) && all(stats::complete.cases(w[, cols, drop = FALSE]))
   list(data = w, ok = ok)
 }
 
@@ -175,7 +177,7 @@ main = function() {
   vars = unlist(col[c(if (needs_rain) "rain", if (needs_temp) c("tmax", "tmin"))])
   gaps = character(0)
   rows = lapply(split(x, factor(x$id, levels = unique(x$id))), function(w) {
-    cw = complete_window(w, vars)
+    cw = complete_window(w, vars, opt)
     w = cw$data
     head = data.frame(id = w$id[1], first_date = min(w$date), last_date = max(w$date),
                       n_days = as.integer(diff(range(w$date))) + 1L, complete = cw$ok)
@@ -201,7 +203,7 @@ main = function() {
   res = do.call(rbind, lapply(rows, function(r) { r[setdiff(full, names(r))] = NA; r[full] }))
   rownames(res) = NULL
   if (length(gaps) > 0) {
-    message("not computed, window has missing days or values: ", paste(gaps, collapse = ", "))
+    message("not computed, window is short of the period asked for or has missing days or values: ", paste(gaps, collapse = ", "))
   }
   write_table(res, opt$output)
   message("wrote ", nrow(res), " rows to ", opt$output)

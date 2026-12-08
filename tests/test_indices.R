@@ -88,4 +88,14 @@ invisible(run(both, out, c("--index", "rainfall,eto", "--from", "0", "--to", "29
 got = read.csv(out, colClasses = c(id = "character"))
 expect(all(got$n_days == 30) && !anyNA(got$ETo), "a joined file is read through its suffixed day and cell_lat columns")
 
+# a window asked for beyond a point's rows is not computed: tropical's series ends early
+x = read.csv(series, colClasses = c(id = "character"))
+x = x[!(x$id == "tropical" & x$day > 20), ]
+short = tempfile(fileext = ".csv")
+write.csv(x, short, row.names = FALSE)
+out = tempfile(fileext = ".csv")
+invisible(run(short, out, c("--index", "rainfall", "--from", "0", "--to", "29")))
+got = read.csv(out, colClasses = c(id = "character"))
+expect(identical(got$complete, got$id != "tropical") && is.na(got$MLDS[got$id == "tropical"]), "a window short of the period asked for is not computed")
+
 if (failed > 0) quit(status = 1)
