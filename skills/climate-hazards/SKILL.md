@@ -5,7 +5,7 @@ description: Compute climate indices with climatrends (dry and wet spells, heavy
 
 # Climate indices from daily weather
 
-Turns the daily output of `chirps-rainfall`, `chirts-temperature` and `agera5-climate` (or any daily table) into one row of indices per point, for a season or a growth stage. The indices are those of [climatrends](https://github.com/AgrDataSci/climatrends), the R package used across maniva and in tricot analyses. climatrends is the reference. The script runs it in R; where R cannot run, [references/indices.md](references/indices.md) defines every index precisely enough to compute it in Python, with reference values to check against.
+Turns the daily output of `chirps-rainfall`, `chirts-temperature` and `agera5-climate` (or any daily table) into one row of indices per point, for a season or a growth stage. The indices are those of [climatrends](https://github.com/AgrDataSci/climatrends), the R package used across maniva and in tricot analyses. climatrends is the reference. `scripts/indices.py` computes the indices with [pyclimatrends](https://github.com/AgrDataSci/pyclimatrends), the Python port of climatrends 1.3.0, and checks itself against the climatrends reference values on every run. `scripts/indices.R` runs climatrends itself, for people who work in R.
 
 ## Which index
 
@@ -22,18 +22,22 @@ Each index is defined in [references/indices.md](references/indices.md). Several
 
 ## Run
 
-Needs R with climatrends 1.3.0 or newer and nanoparquet. Some results changed in climatrends 1.3.0, so the script refuses older versions. If a package is missing, the script names it and the install command; ask the user before installing.
-
-Resolve `scripts/indices.R` relative to this skill's directory. Example from the skill directory:
+Run `scripts/indices.py` with `uv run`. Do not try R first. Most agents have no R, and the Python script gives the same values. Resolve the script relative to this skill's directory. Example from the skill directory:
 
 ```sh
-Rscript scripts/indices.R weather.parquet indices.csv --index rainfall,temperature
-Rscript scripts/indices.R weather.parquet flowering.csv --index crop_sensitive --from 45 --to 65
-Rscript scripts/indices.R weather.parquet gdd.csv --index gdd --tbase 8 --equation b --degree-days 900
-Rscript scripts/indices.R weather.parquet frost.csv --index late_frost
+uv run scripts/indices.py weather.parquet indices.csv --index rainfall,temperature
+uv run scripts/indices.py weather.parquet flowering.csv --index crop_sensitive --from 45 --to 65
+uv run scripts/indices.py weather.parquet gdd.csv --index gdd --tbase 8 --equation b --degree-days 900
+uv run scripts/indices.py weather.parquet frost.csv --index late_frost
 ```
 
+On its first run uv fetches Python, pandas and a pinned commit of pyclimatrends, which needs `pypi.org`, `files.pythonhosted.org`, `github.com` and git. Before computing, the script runs every case in [references/](references) and compares it with the climatrends values. It prints `reference check passed` with the pyclimatrends version, or stops without writing anything if one value differs. Never report indices from a run that stopped there.
+
 The input has `id`, `date` and the variables. Columns are found by name, rain from `precip_mm` or `precip`, Tmax from `tmax_c` or `tmax`, Tmin from `tmin_c` or `tmin`, and latitude for ETo from `cell_lat` or `lat`. For rainfall and temperature indices together, join the `chirps-rainfall` and `chirts-temperature` outputs on `id` and `date` into one file first. Output is parquet, or CSV when its name ends in `.csv`, with one row per point and the columns `id`, `first_date`, `last_date`, `n_days`, `complete`, then the indices.
+
+## If the script cannot run
+
+The environment-data connector fetches weather but does not compute indices. Where the script cannot run, for example in ChatGPT, whose sandbox has no internet to fetch pyclimatrends, tell the user so plainly. Give them the daily weather file, if you have it, and the exact command to run on their own computer, then stop. Never compute the indices with code of your own or from general knowledge of the index names. An index pyclimatrends lacks goes into climatrends first, then into pyclimatrends.
 
 ## Windows
 
@@ -48,17 +52,15 @@ Indices are computed only on a complete window: every day from `--from` to `--to
 
 Base temperature, heat-sum target, thresholds, stage limits, season length and Kc depend on the crop and the question. The defaults (`--tbase 10`, `--equation default`, the crop_sensitive thresholds in [references/indices.md](references/indices.md), `--kc 1`, `--tbase 4 --tfrost -2` for late frost) are climatrends defaults, not recommendations for a crop. Ask for the values when the user has not given them, and state every value used. Thresholds take comma-separated lists, `--hts-mean`, `--hts-max`, `--hse`, `--cdi-mean`, `--cdi-max`, `--lethal`. Equation `c` needs `--tbase-max`.
 
-## Without R
+## In R
 
-Check `Rscript --version` and the climatrends version first. When R is not available here and the user cannot run the command themselves, compute in Python with [pyclimatrends](https://github.com/AgrDataSci/pyclimatrends), the port of climatrends 1.3.0 in maniva. Do not answer from general knowledge of the index names.
+For people who work in R, or to check a result against climatrends itself. Agents use it only when the user asks for R. It takes the same options and writes the same output as the Python script.
 
-1. Ask the user first, as for the R packages. Then run your Python with `uv run --with "pyclimatrends[parquet] @ git+https://github.com/AgrDataSci/pyclimatrends" python your_script.py`, which fetches it, with pyarrow for the parquet files, for that run without installing it into the user's Python, and read its `docs/r-to-python.md` and `docs/compatibility.md`. `from_environment_data()` reads the parquet output of the weather skills into the inputs of `rainfall()`, `temperature()`, `GDD()`, `crop_sensitive()`, `ETo()` and `late_frost()`.
-2. Run it on [references/reference_series.csv](references/reference_series.csv) for every case in [references/reference_values.csv](references/reference_values.csv) (the `args` column gives the settings), and for late frost against [references/reference_late_frost.csv](references/reference_late_frost.csv). Every value must match within 1e-6 × max(1, |value|). On the default case, pyclimatrends 1.3.0.0 matched all 120 values (7 Dec 2026).
-3. Where pyclimatrends cannot reproduce a case, such as a window rule of this script that it lacks, implement that index exactly as [references/indices.md](references/indices.md) defines it, with pandas and numpy, on complete windows only, and pass the same check.
-4. Only then compute the user's indices. Report that they follow climatrends 1.3.0 definitions, were computed in Python with the pyclimatrends version you installed, and passed the reference check. R stays the source of truth.
-5. Keep any code you wrote for step 3 in the user's session. Do not add it to this repository or call it climatrends. A missing index belongs in climatrends first, then in pyclimatrends.
+```sh
+Rscript scripts/indices.R weather.parquet indices.csv --index rainfall,temperature
+```
 
-If a value does not match, the code is wrong. Fix it; never adjust the reference values or report unchecked results.
+It needs R with climatrends 1.3.0 or newer and nanoparquet. Some results changed in climatrends 1.3.0, so the script refuses older versions. If a package is missing, the script names it and the install command. Ask the user before installing. The R script is the source of truth. The reference values come from climatrends, and both scripts are tested against them.
 
 ## Caveats to keep with the results
 
@@ -68,11 +70,11 @@ If a value does not match, the code is wrong. Fix it; never adjust the reference
 
 ## Deliver
 
-Return the output path, the source and dates of the daily weather, the window (days since planting, or dates), each index with its definition, every parameter value used, the climatrends version (or the Python route and its passed check), and the IDs not computed.
+Return the output path, the source and dates of the daily weather, the window (days since planting, or dates), each index with its definition, every parameter value used, the pyclimatrends version from the `reference check passed` line (or the climatrends version when run in R), and the IDs not computed.
 
 ## Cite
 
-Cite climatrends and the version used, and the daily weather source as its skill says.
+Cite climatrends and the version used (pyclimatrends ports climatrends 1.3.0), and the daily weather source as its skill says.
 
 - de Sousa K, van Etten J, Neby M, Solberg SØ (2023). Climate variability indices for ecological and crop models in R: the climatrends package. Journal of Open Source Software 8(85), 4405. https://doi.org/10.21105/joss.04405
 - climatrends software, all versions: https://doi.org/10.5281/zenodo.3923785

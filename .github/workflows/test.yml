@@ -34,3 +34,11 @@ jobs:
         run: Rscript -e 'install.packages(c("nanoparquet", "nasapower", "remotes")); remotes::install_github("AgrDataSci/climatrends@v1.3.0", upgrade = "never")'
       - name: Indices against the reference values
         run: Rscript tests/test_indices.R
+
+  climate-hazards-python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: pyclimatrends indices against the same reference values
+        run: uv run tests/test_indices.py

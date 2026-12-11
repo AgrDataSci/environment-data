@@ -21,7 +21,7 @@ Read SKILL.md first. It says which skill answers which need and the rules they s
 - [agera5-climate](https://raw.githubusercontent.com/AgrDataSci/environment-data/main/skills/agera5-climate/SKILL.md): daily radiation, humidity, wind, ET0 and VPD from AgERA5
 - [elevation](https://raw.githubusercontent.com/AgrDataSci/environment-data/main/skills/elevation/SKILL.md): elevation from the Copernicus 90 m DEM
 - [soilgrids-soil](https://raw.githubusercontent.com/AgrDataSci/environment-data/main/skills/soilgrids-soil/SKILL.md): soil properties at six depths from SoilGrids 2.0
-- [climate-hazards](https://raw.githubusercontent.com/AgrDataSci/environment-data/main/skills/climate-hazards/SKILL.md): climatrends indices (spells, heavy rain, degree-days, heat stress, ETo, late frost) from daily weather, in R or, where R cannot run, in Python with pyclimatrends, checked against reference values
+- [climate-hazards](https://raw.githubusercontent.com/AgrDataSci/environment-data/main/skills/climate-hazards/SKILL.md): climatrends indices (spells, heavy rain, degree-days, heat stress, ETo, late frost) from daily weather, computed in Python with pyclimatrends and checked against climatrends reference values on every run
 
 ## Related layers
 
