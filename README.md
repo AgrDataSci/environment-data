@@ -93,7 +93,7 @@ The offline tests run on every pull request. The live test runs on pull requests
 
 Youngberg B, de Sousa K. 2026. Environmental data access for research. AI-ready tools for weather, soil and elevation. Zenodo. https://doi.org/10.5281/zenodo.25092615
 
-The DOI is the concept DOI and always resolves to the latest version. [CITATION.cff](CITATION.cff) holds the full metadata. Cite each data source named in a skill for any value you use.
+The DOI is the concept DOI and always resolves to the latest version. To cite one version exactly, use its own DOI on Zenodo. Version 0.1.0 is https://doi.org/10.5281/zenodo.25092616. [CITATION.cff](CITATION.cff) holds the full metadata. Cite each data source named in a skill for any value you use.
 
 ## License
 
