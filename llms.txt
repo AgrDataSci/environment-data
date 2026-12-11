@@ -25,5 +25,7 @@ Read SKILL.md first. It says which skill answers which need and the rules they s
 
 ## Related layers
 
-- [maniva](https://raw.githubusercontent.com/AgrDataSci/maniva/main/SKILL.md): entry point to all layers
-- [tricot-data](https://raw.githubusercontent.com/AgrDataSci/tricot-data/main/SKILL.md): trial sites to fetch environment data for
+- [maniva](https://raw.githubusercontent.com/AgrDataSci/maniva/main/SKILL.md): the entry point to every layer, with a [glossary](https://raw.githubusercontent.com/AgrDataSci/maniva/main/GLOSSARY.md) of the terms used across them
+- [tricot-data](https://raw.githubusercontent.com/AgrDataSci/tricot-data/main/SKILL.md): the open trial data, one file per trial and three Parquet tables for questions across trials
+- [tricot-analysis-workflows](https://raw.githubusercontent.com/AgrDataSci/tricot-analysis-workflows/main/SKILL.md): the team's analytical methods, in R with Python translations checked against R, which agents run by default
+- Python ports [pyPlackettLuce](https://raw.githubusercontent.com/AgrDataSci/pyPlackettLuce/main/README.md), [pygosset](https://raw.githubusercontent.com/AgrDataSci/pygosset/main/README.md) and [pyclimatrends](https://raw.githubusercontent.com/AgrDataSci/pyclimatrends/main/README.md): PlackettLuce, gosset and climatrends in Python, installed at the commits pinned in [requirements-python.txt](https://raw.githubusercontent.com/AgrDataSci/tricot-analysis-workflows/main/requirements-python.txt) and [requirements-pygosset.txt](https://raw.githubusercontent.com/AgrDataSci/tricot-analysis-workflows/main/requirements-pygosset.txt)
