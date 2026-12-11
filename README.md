@@ -17,6 +17,36 @@ This is the environment layer of [maniva](https://github.com/AgrDataSci/maniva),
 
 ---
 
+## What you need
+
+The skills run small Python scripts that read public data stores. Where your AI assistant runs decides whether it can run them.
+
+| Where you use it | What to add | Why |
+|---|---|---|
+| Claude, ChatGPT or another assistant in a browser or phone app | The environment-data connector, [below](#connect-the-hosted-server) | The app runs code in a sandbox that blocks the data stores. Without the connector it can only give you a command to run elsewhere |
+| Claude Code, Codex or another agent on your own computer | The plugin, or the skills alone ([Install](#install)) | The scripts run on your machine and read the stores directly. The connector is a backup |
+| No AI assistant | [`uv`](https://docs.astral.sh/uv/getting-started/installation/) | You run the scripts yourself ([Install](#install)) |
+
+In a chat app, add the skills as well if the app takes them. The connector fetches the data and the skills tell the assistant how to read and report it.
+
+### Connect the hosted server
+
+The address is
+
+```
+https://environment-data-mcp-120094384910.us-west1.run.app/mcp
+```
+
+It needs no account or key.
+
+- **Claude**, on Free, Pro and Max plans. Open Customize > Connectors, choose Add custom connector, paste the address and click Add. Free plans allow one custom connector. On Team and Enterprise plans an Owner adds it once under Organization settings > Connectors, then each member connects it from their own list ([Anthropic's guide](https://support.claude.com/en/articles/11175166)).
+- **ChatGPT.** Turn on developer mode under Settings > Apps > Advanced settings, then create an app with the address. On Business, Enterprise and Edu workspaces an admin enables developer mode first. Which plans have it changes, so check [OpenAI's guide](https://help.openai.com/en/articles/12584461).
+- **Claude Code.** `/plugin install` adds it for you ([Install](#install)), or run `claude mcp add --transport http environment-data <address>`.
+
+Switch the connector on in the chat where you ask for data. The server receives the ids and coordinates of your points and keeps none of them ([PRIVACY.md](PRIVACY.md)). Use plain ids, and displaced coordinates where locations are sensitive.
+
+---
+
 ## Sources
 
 | Source | What | Resolution | Access |
@@ -52,12 +82,12 @@ One folder per skill under `skills/`. Each has a `SKILL.md` an agent reads and a
 
 Scripts need only [`uv`](https://docs.astral.sh/uv/getting-started/installation/) (or `pip install uv`), which fetches Python and the packages on first run.
 
-**As a plugin.** The repository is a plugin for Claude, ChatGPT and Codex: the skills plus the hosted MCP server, which agents use only when a script cannot run.
+**As a plugin.** The repository is a plugin for Claude, ChatGPT and Codex. It bundles the skills and the hosted MCP server, which agents use when a script cannot run.
 
 - Claude Code: `/plugin marketplace add AgrDataSci/environment-data`, then `/plugin install environment-data@agrdatasci`.
-- ChatGPT and Codex: OpenAI reads `plugin.json` and `mcp.json`.
+- Codex reads `plugin.json` and `mcp.json`. In ChatGPT, add the connector as in [Connect the hosted server](#connect-the-hosted-server).
 
-**Skills alone.** Link or copy the folders in `skills/` into `~/.claude/skills/`, `~/.agents/skills/` or `~/.gemini/skills/`, or zip one skill folder to upload it to a chat app. Add the MCP server as a connector separately, at the address in `mcp.json`.
+**Skills alone.** Link or copy the folders in `skills/` into `~/.claude/skills/`, `~/.agents/skills/` or `~/.gemini/skills/`, or zip one skill folder to upload it to a chat app. Add the MCP server as a connector separately ([how](#connect-the-hosted-server)).
 
 **Without an agent.** Run any script directly, e.g. `uv run skills/chirps-rainfall/scripts/fetch.py points.csv rain.parquet --start 2020-01-01`. When each point has its own date, such as a planting date, fetch a window per point: `--date-col planting_date --days 100`.
 
@@ -69,7 +99,7 @@ Scripts need only [`uv`](https://docs.astral.sh/uv/getting-started/installation/
 
 ## MCP server
 
-For an AI assistant whose network blocks the data stores, [`mcp/`](mcp) holds a server that reads the stores for it, over the [Model Context Protocol](https://modelcontextprotocol.io). It is optional: the skills do not need it, and nothing starts it unless you do. Agents use it only when the scripts cannot run. See [`mcp/README.md`](mcp/README.md), and [PRIVACY.md](PRIVACY.md) for what the hosted server receives and keeps.
+For an AI assistant whose network blocks the data stores, [`mcp/`](mcp) holds a server that reads the stores for it, over the [Model Context Protocol](https://modelcontextprotocol.io). In a chat app it is what makes the skills work. On your own computer it is a backup, and agents use it only when the scripts cannot run. We host one copy ([connect it](#connect-the-hosted-server)), and you can run your own. See [`mcp/README.md`](mcp/README.md), and [PRIVACY.md](PRIVACY.md) for what the hosted server receives and keeps.
 
 ## Network
 

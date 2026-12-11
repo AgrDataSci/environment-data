@@ -25,4 +25,11 @@ assert zenodo["license"] == licence == claude["license"], "the licence differs b
 assert claude["description"] == openai["description"], "the plugin manifests describe the plugin differently"
 servers = [read(path)["mcpServers"]["environment-data"]["url"] for path in (".mcp.json", "mcp.json")]
 assert servers[0] == servers[1], "the MCP files point to different servers"
+# Users copy the connector address from the docs, so every address there must be the one in mcp.json.
+docs = ["README.md", "AGENTS.md", "SKILL.md", "mcp/README.md", *(str(p.relative_to(ROOT)) for p in ROOT.glob("skills/*/SKILL.md"))]
+for doc in docs:
+    for found in re.findall(r"https://[\w.-]+\.run\.app/mcp", (ROOT / doc).read_text()):
+        assert found == servers[0], f"{doc} gives the connector address {found}, not the one in mcp.json"
+for doc in ("README.md", "AGENTS.md", "mcp/README.md"):
+    assert servers[0] in (ROOT / doc).read_text(), f"{doc} does not give the connector address"
 print("plugin files agree")

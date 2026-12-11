@@ -27,13 +27,13 @@ Write maniva and tricot in lowercase, always. That holds in headings, table cell
 ## Script first, server second
 
 1. **The skill's script, by default.** Use it whenever it runs, even with the MCP server connected: it does more and writes a file you load directly. Run it (`scripts/fetch.py` in the skill's folder; weather needs a period, see "Dates"; name the output `.csv` for CSV), import its `fetch()` into a Python pipeline, or read the store yourself from the skill's "If you need to read ... yourself" section.
-2. **The environment-data MCP server, as fallback.** Tools `daily_weather`, `elevation`, `soil`, `sources`, `source_notes`, `check_network`, often shown with a prefix such as `mcp__environment-data__`. Same stores, its own network.
+2. **The environment-data MCP server, as fallback.** Tools `daily_weather`, `elevation`, `soil`, `sources`, `source_notes`, `check_network`, shown with a prefix that depends on the name the user gave the connector, such as `mcp__environment-data__` or `Environmental_data`. Recognise the server by these tool names. Same stores, its own network.
 
 Switch to the server, per source, only when the script cannot run: no code execution, `uv` or packages cannot install, the store's host is blocked, the run hits memory or time limits, or (AgERA5) there is no CDS key here. Do not switch for a bad request (coordinates, IDs, dates outside a store); fix it with the user. One failed run is enough to decide.
 
 With the server, call `source_notes` before reporting and say the values came through it. Its soil is the 1 km means only.
 
-With no server either, never estimate values. Give the user the exact command and three options: connect the server ([how](https://github.com/AgrDataSci/environment-data/tree/main/mcp#readme)), allow the blocked hosts, or run the command on their own machine.
+With no server either, never estimate values. Give the user the exact command and three options: add the hosted server as a connector at `https://environment-data-mcp-120094384910.us-west1.run.app/mcp` ([steps](https://github.com/AgrDataSci/environment-data#connect-the-hosted-server)), allow the blocked hosts, or run the command on their own machine. Chat apps in a browser or phone (Claude, ChatGPT) run code in a sandbox that blocks the stores, so there the connector is what makes these skills work. Say that plainly rather than as one option among three.
 
 ## Points
 
