@@ -27,7 +27,7 @@ Most assistants cannot reach this data on their own. You give them access once b
 |---|---|
 | Claude or ChatGPT, on the website or the phone app | [Add the connector](#add-the-connector). Without it the assistant cannot get the data |
 | An assistant installed on your computer for programming, such as Claude Code or Codex | [Install the plugin](#install). If you are not sure what this means, you are in the first row |
-| No AI assistant | Ask a colleague who uses Python to run the scripts ([Install](#install)) |
+| No AI assistant | Run the scripts in Python ([Install](#install)) |
 
 One thing does not work in ChatGPT yet. Climate indices such as dry spells, heat stress and degree-days need a small program that ChatGPT cannot download. ChatGPT can still fetch the daily weather, and Claude can compute the indices.
 
