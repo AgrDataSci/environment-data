@@ -15,11 +15,11 @@ Daily weather, elevation and soil properties for points such as farms, trial sit
 
 This is the environment layer of [maniva](https://github.com/AgrDataSci/maniva), the AgrDataSci open commons for agricultural research. It is built from [template-repo-data-analysis](https://github.com/AgrDataSci/template-repo-data-analysis) and works on its own.
 
----
+**AI assistants.** Read [`AGENTS.md`](AGENTS.md), then [`SKILL.md`](SKILL.md).
 
 ## What you need
 
-You ask your AI assistant in your own words, for example "get the daily rainfall for these 20 farms during the 2024 season", and it fetches the data for you. You do not need to write or read any code.
+You ask your AI assistant in your own words, for example "get the daily rainfall for these 20 farms during the 2024 season", and it fetches the data for you. You do not need to write or read any code. The [glossary](https://github.com/AgrDataSci/maniva/blob/main/GLOSSARY.md) explains words such as connector and skill.
 
 Most assistants cannot reach this data on their own. You give them access once by adding a **connector**, a small add-on that lets the assistant fetch data from outside. It takes two minutes and one web address.
 
@@ -63,6 +63,10 @@ Start a new chat, check the connector is switched on in that chat, and ask "What
 **For programmers.** Code that the assistant writes runs in a closed space with no route to the data, which is why chat apps need the connector. On your own computer the scripts read the data directly and the connector is a backup. In Claude Code, `/plugin install` adds it ([Install](#install)), or run `claude mcp add --transport http environment-data <address>`.
 
 ---
+
+---
+
+*The rest of this page is for people who work with the files and code directly.*
 
 ## Sources
 
