@@ -62,7 +62,7 @@ The scripts read remote stores, and `uv` installs their packages on first run, s
 | `agera5-climate` | `arco.datastores.ecmwf.int` |
 | `elevation` | `copernicus-dem-90m.s3.amazonaws.com` |
 | `soilgrids-soil` | `huggingface.co` and the download host it redirects to, which `scripts/check.py` names; `files.isric.org` at 250 m |
-| `climate-hazards` | none to compute; `cloud.r-project.org` only to install climatrends and nanoparquet, or `github.com` while CRAN lacks climatrends 1.3.0 |
+| `climate-hazards` | `pypi.org`, `files.pythonhosted.org` and `github.com` (pyclimatrends) on first run; in R, `cloud.r-project.org` to install climatrends and nanoparquet |
 
 When their store is blocked, the CHIRPS and CHIRTS scripts stop and estimate how long `data.chc.ucsb.edu` (same data, 20 to 60 s per point-year) would take. Prefer the MCP server; without it, rerun with `--chc`, asking the user first if the estimate is over 10 minutes. `python3 scripts/check.py [skill ...]` tests them with the standard library only, so it runs where nothing can be installed. When a script cannot read its store, its error names the host and points here.
 
@@ -71,7 +71,7 @@ When a host is blocked, run `scripts/check.py` once, report what it prints, then
 ## Rules
 
 1. Open the one skill the question needs. Each is self-contained. Pass the same points and dates between skills.
-2. To run a fetch script, use `uv run` (`climate-hazards` uses `Rscript`; see its skill). It needs only `uv`, which fetches Python and the packages on first run. If `uv` is missing, ask before installing it: `pip install uv` where Python and pip are available, otherwise, or if pip refuses because the Python is externally managed, the one-line install from https://docs.astral.sh/uv/getting-started/installation/.
+2. To run a script, use `uv run`, `climate-hazards` included. It needs only `uv`, which fetches Python and the packages on first run. If `uv` is missing, ask before installing it: `pip install uv` where Python and pip are available, otherwise, or if pip refuses because the Python is externally managed, the one-line install from https://docs.astral.sh/uv/getting-started/installation/.
 3. Return the output path, source/store, grid, units, actual dates (or soil depths/statistic), retrieval date and relevant caveats. Values are gridded estimates for a cell, not station readings for a point.
 4. Report points and variables with missing values, including partial date gaps. Missing coordinates, coverage limits and source masks are different from network or authentication failures; do not label every failure as water or fill gaps silently. For a network failure follow "Network"; for any other reason the script cannot run, "Script first, server second".
 5. Return daily data when a calling skill asked for it. Start hazard analysis only when the user asked for it.
@@ -83,4 +83,4 @@ Draw every map in the Equal Earth projection (EPSG:8857), the equal-area world m
 
 ## R users
 
-The fetch skills are Python. Run the script, then read the parquet output in R with `nanoparquet::read_parquet()` (small, no dependencies) or `arrow::read_parquet()`. `climate-hazards` is R, using climatrends; where R is not available it runs the same indices with pyclimatrends, the Python port of climatrends, checked against reference values.
+The fetch skills are Python. Run the script, then read the parquet output in R with `nanoparquet::read_parquet()` (small, no dependencies) or `arrow::read_parquet()`. `climate-hazards` runs in Python with pyclimatrends, the Python port of climatrends, checked against climatrends reference values on every run. Its `scripts/indices.R` runs climatrends itself, with the same options.

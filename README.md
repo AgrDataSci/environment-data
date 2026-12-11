@@ -29,6 +29,8 @@ Most assistants cannot reach this data on their own. You give them access once b
 | An assistant installed on your computer for programming, such as Claude Code or Codex | [Install the plugin](#install). If you are not sure what this means, you are in the first row |
 | No AI assistant | Ask a colleague who uses Python to run the scripts ([Install](#install)) |
 
+One thing does not work in ChatGPT yet. Climate indices such as dry spells, heat stress and degree-days need a small program that ChatGPT cannot download. ChatGPT can still fetch the daily weather, and Claude can compute the indices.
+
 ### Add the connector
 
 Copy this address.
@@ -78,7 +80,7 @@ Each source keeps its own licence and terms of use.
 
 ## Skills
 
-One folder per skill under `skills/`. Each has a `SKILL.md` an agent reads and a `scripts/fetch.py` it runs, except `climate-hazards`, whose `scripts/indices.R` runs climatrends on the daily outputs. Every fetch script takes points as a CSV with `id`, `lat`, `lon` and writes parquet (or CSV if the output name ends in `.csv`), one row per point and day for weather and one row per point for elevation and soil, so weather outputs join on `id` and `date`, and elevation/soil outputs join on `id`. An agent builds that CSV from whatever form the user's points come in. Each script's `fetch()` function also works inside a Python pipeline, and each `SKILL.md` documents the source well enough to write your own reader, e.g. in R.
+One folder per skill under `skills/`. Each has a `SKILL.md` an agent reads and a `scripts/fetch.py` it runs, except `climate-hazards`, whose `scripts/indices.py` computes climatrends indices on the daily outputs with pyclimatrends. Every fetch script takes points as a CSV with `id`, `lat`, `lon` and writes parquet (or CSV if the output name ends in `.csv`), one row per point and day for weather and one row per point for elevation and soil, so weather outputs join on `id` and `date`, and elevation/soil outputs join on `id`. An agent builds that CSV from whatever form the user's points come in. Each script's `fetch()` function also works inside a Python pipeline, and each `SKILL.md` documents the source well enough to write your own reader, e.g. in R.
 
 | Skill | What it does | Status |
 |---|---|---|
@@ -106,7 +108,7 @@ Scripts need only [`uv`](https://docs.astral.sh/uv/getting-started/installation/
 
 **Without an agent.** Run any script directly, e.g. `uv run skills/chirps-rainfall/scripts/fetch.py points.csv rain.parquet --start 2020-01-01`. When each point has its own date, such as a planting date, fetch a window per point: `--date-col planting_date --days 100`.
 
-**climate-hazards.** Needs R with [climatrends](https://github.com/AgrDataSci/climatrends) 1.3.0 or newer and nanoparquet. Run `Rscript skills/climate-hazards/scripts/indices.R weather.parquet indices.csv --index rainfall,temperature` on the fetched weather. Where R cannot run, use [pyclimatrends](https://github.com/AgrDataSci/pyclimatrends), the Python port of climatrends, which reads these outputs with `from_environment_data()`. The `references/` folder defines every index and holds the reference values a Python run must match before it reports.
+**climate-hazards.** Run `uv run skills/climate-hazards/scripts/indices.py weather.parquet indices.csv --index rainfall,temperature` on the fetched weather. It uses [pyclimatrends](https://github.com/AgrDataSci/pyclimatrends), the Python port of [climatrends](https://github.com/AgrDataSci/climatrends), and checks itself against the climatrends reference values in `references/` before it writes anything. In R, `Rscript skills/climate-hazards/scripts/indices.R` takes the same options and needs climatrends 1.3.0 or newer and nanoparquet. The connector does not compute indices, so in ChatGPT, whose sandbox has no internet, climate-hazards cannot run yet.
 
 **R users.** Run the scripts as above, then read the parquet outputs in R with `nanoparquet::read_parquet()`, a small package with no dependencies, or `arrow::read_parquet()` if you already use arrow.
 
@@ -127,7 +129,8 @@ uv run tests/test_fetch.py   # offline, synthetic stores
 uv run tests/test_mcp.py     # offline, the MCP server on the same stores
 python3 tests/test_plugin.py  # the plugin manifests agree
 python3 tests/smoke.py       # two points from every live store
-Rscript tests/test_indices.R # climate-hazards against climatrends reference values
+uv run tests/test_indices.py  # climate-hazards in Python against climatrends reference values
+Rscript tests/test_indices.R # the same checks in R
 ```
 
 The offline tests run on every pull request. The live test runs on pull requests that change `skills/` or `tests/`, and every Monday to catch a store that moved.
