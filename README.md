@@ -29,6 +29,8 @@ Most assistants cannot reach this data on their own. You give them access once b
 | An assistant installed on your computer for programming, such as Claude Code or Codex | [Install the plugin](#install). If you are not sure what this means, you are in the first row |
 | No AI assistant | Run the scripts in Python ([Install](#install)) |
 
+We test environment-data with Claude and ChatGPT. Gemini and Copilot give weaker answers for now, and others such as DeepSeek are untested. If you try one, [tell us how it went](https://forms.gle/F8mA6QaVcJfpzkLAA).
+
 One thing does not work in ChatGPT yet. Climate indices such as dry spells, heat stress and degree-days need a small program that ChatGPT cannot download. ChatGPT can still fetch the daily weather, and Claude can compute the indices.
 
 ### Add the connector
