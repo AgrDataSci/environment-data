@@ -23,7 +23,7 @@ The script needs `pypi.org` and `files.pythonhosted.org` on first run and `coper
 
 ## If the script cannot run
 
-Use the script whenever it runs. Only if it cannot (no code execution, packages cannot install, a blocked host, memory or time limits) and the environment-data MCP server is connected, call its `elevation` tool with the same points and dates, then `source_notes`, and say the values came through the server. Otherwise never estimate values: give the user the exact command, and suggest connecting the server ([how](https://github.com/AgrDataSci/environment-data/tree/main/mcp#readme)), allowing the host, or running it on their own machine.
+Use the script whenever it runs. Only if it cannot (no code execution, packages cannot install, a blocked host, memory or time limits) and the environment-data MCP server is connected, call its `elevation` tool with the same points and dates, then `source_notes`, and say the values came through the server. Otherwise never estimate values: give the user the exact command, and suggest adding the hosted server as a connector at `https://environment-data-mcp-120094384910.us-west1.run.app/mcp` ([steps](https://github.com/AgrDataSci/environment-data#add-the-connector)), allowing the host, or running it on their own machine.
 
 ## If you need to read the tiles yourself
 
