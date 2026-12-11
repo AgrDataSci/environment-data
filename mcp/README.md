@@ -4,7 +4,7 @@ For an AI assistant whose network blocks the data stores, [`server.py`](server.p
 
 ## Use the hosted copy
 
-Most people need only this. Add the address below to your assistant as a connector. It needs no account or key. The steps for Claude, ChatGPT and Claude Code are in [Connect the hosted server](../README.md#connect-the-hosted-server).
+Most people need only this. Add the address below to your assistant as a connector. It needs no account or key. The steps for Claude, ChatGPT and Claude Code are in [Add the connector](../README.md#add-the-connector).
 
 ```
 https://environment-data-mcp-120094384910.us-west1.run.app/mcp

@@ -66,7 +66,7 @@ clay.mean(["lat", "lon"])
 
 ## If the script cannot run
 
-Use the script whenever it runs. Only if it cannot (no code execution, packages cannot install, a blocked host, memory or time limits) and the environment-data MCP server is connected, call its `soil` tool with the same points and dates, then `source_notes`, and say the values came through the server. It gives the 1 km means only: no 250 m, no prediction intervals. Otherwise never estimate values: give the user the exact command, and suggest adding the hosted server as a connector at `https://environment-data-mcp-120094384910.us-west1.run.app/mcp` ([steps](https://github.com/AgrDataSci/environment-data#connect-the-hosted-server)), allowing the host, or running it on their own machine.
+Use the script whenever it runs. Only if it cannot (no code execution, packages cannot install, a blocked host, memory or time limits) and the environment-data MCP server is connected, call its `soil` tool with the same points and dates, then `source_notes`, and say the values came through the server. It gives the 1 km means only: no 250 m, no prediction intervals. Otherwise never estimate values: give the user the exact command, and suggest adding the hosted server as a connector at `https://environment-data-mcp-120094384910.us-west1.run.app/mcp` ([steps](https://github.com/AgrDataSci/environment-data#add-the-connector)), allowing the host, or running it on their own machine.
 
 ## If you need to read the files yourself
 

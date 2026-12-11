@@ -33,7 +33,7 @@ Switch to the server, per source, only when the script cannot run: no code execu
 
 With the server, call `source_notes` before reporting and say the values came through it. Its soil is the 1 km means only.
 
-With no server either, never estimate values. Give the user the exact command and three options: add the hosted server as a connector at `https://environment-data-mcp-120094384910.us-west1.run.app/mcp` ([steps](https://github.com/AgrDataSci/environment-data#connect-the-hosted-server)), allow the blocked hosts, or run the command on their own machine. Chat apps in a browser or phone (Claude, ChatGPT) run code in a sandbox that blocks the stores, so there the connector is what makes these skills work. Say that plainly rather than as one option among three.
+With no server either, never estimate values. Give the user the exact command and three options: add the hosted server as a connector at `https://environment-data-mcp-120094384910.us-west1.run.app/mcp` ([steps](https://github.com/AgrDataSci/environment-data#add-the-connector)), allow the blocked hosts, or run the command on their own machine. Chat apps in a browser or phone (Claude, ChatGPT) run code in a sandbox that blocks the stores, so there the connector is what makes these skills work. Say that plainly rather than as one option among three.
 
 ## Points
 
