@@ -1,8 +1,8 @@
 <!-- badges: start -->
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25092615.svg)](https://doi.org/10.5281/zenodo.25092615)
 [![ProjStatus](https://www.repostatus.org/badges/latest/wip.svg)](https://www.repostatus.org/#wip)
 [![Lifecycle](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25092615.svg)](https://doi.org/10.5281/zenodo.25092615)
 <!-- badges: end -->
 
 <a href="https://github.com/AgrDataSci/maniva"><img src="docs/maniva-logo.svg" alt="Part of maniva" height="64" align="right"></a>
@@ -91,7 +91,9 @@ The offline tests run on every pull request. The live test runs on pull requests
 
 ## Cite
 
-Cite with [CITATION.cff](CITATION.cff).
+Youngberg B, de Sousa K. 2026. Environmental data access for research. AI-ready tools for weather, soil and elevation. Zenodo. https://doi.org/10.5281/zenodo.25092615
+
+The DOI is the concept DOI and always resolves to the latest version. [CITATION.cff](CITATION.cff) holds the full metadata. Cite each data source named in a skill for any value you use.
 
 ## License
 
