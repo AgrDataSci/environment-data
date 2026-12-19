@@ -130,12 +130,14 @@ async def run(skill: str, points: pd.DataFrame, *args: str) -> pd.DataFrame:
     with tempfile.TemporaryDirectory() as folder:
         given, out = Path(folder, "points.csv"), Path(folder, "out.parquet")
         points.to_csv(given, index=False)
-        async with READS:
-            try:
-                with anyio.fail_after(MAX_SECONDS):  # on timeout the process is killed
+        try:
+            # The clock covers the wait for a free slot too: started after it, a queued call ran past Cloud Run's 600 s limit
+            with anyio.fail_after(MAX_SECONDS):  # on timeout the process is killed
+                async with READS:
                     done = await anyio.run_process([*RUN, str(script), str(given), str(out), *args], check=False, env=environment)
-            except TimeoutError:
-                raise ToolError(f"the read took more than {MAX_SECONDS // 60} minutes and was stopped. Ask for fewer points or a shorter period.") from None
+        except TimeoutError:
+            raise ToolError(f"the read took more than {MAX_SECONDS // 60} minutes, counting the wait for other reads, and was stopped. "
+                            "Ask for fewer points or a shorter period, or try again later.") from None
         if done.returncode:
             raise ToolError(failure(done.stderr.decode(errors="replace"), done.returncode))
         return pd.read_parquet(out)
